@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><title>KartikATM Admin - Transactions</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+:root{--s:#050D1A;--c:#0A1628;--b:#142233}
+body{background:var(--s)}.sidebar{background:var(--c);border-right-color:var(--b)}
+.nav-item.active{color:#FF6B35;background:rgba(255,107,53,.07);border-left-color:#FF6B35}
+.card{background:var(--c);border-color:var(--b)}
+.data-table td{border-bottom-color:rgba(20,34,51,.8)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="logo-icon logo-icon-admin"><i class="fas fa-shield-alt"></i></div><div><div class="brand-name">Kartik<span style="color:#FF6B35">ATM</span></div><div style="font-size:10px;background:rgba(255,107,53,.15);color:#FF6B35;border:1px solid rgba(255,107,53,.3);padding:2px 7px;border-radius:20px;font-weight:700;margin-top:3px;display:inline-block">ADMIN</div></div></div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Overview</div><a href="/admin/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <div class="nav-section">Management</div>
+    <a href="/admin/users" class="nav-item"><i class="fas fa-users"></i> Users</a>
+    <a href="/admin/accounts" class="nav-item"><i class="fas fa-wallet"></i> Accounts</a>
+    <a href="/admin/transactions" class="nav-item active"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/admin/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans</a>
+    <a href="/admin/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <div class="nav-section">System</div><a href="/dashboard" class="nav-item"><i class="fas fa-user"></i> User View</a><a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer"></div>
+</aside>
+<main class="main-content">
+  <div class="page-header">
+    <div><div class="page-title"><i class="fas fa-exchange-alt" style="color:#FF6B35"></i> Transaction Management</div>
+    <div class="page-subtitle" th:text="${totalTransactions+' total transactions, '+todayTransactions+' today'}">Transactions</div></div>
+  </div>
+
+  <!-- Financial Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-icon ic-green"><i class="fas fa-arrow-down"></i></div>
+      <div class="stat-label">Total Deposited</div>
+      <div class="stat-value" style="font-size:20px;color:var(--g)">₹<span th:text="${#numbers.formatDecimal(totalDeposited,0,'COMMA',0,'POINT')}">0</span></div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon ic-red"><i class="fas fa-arrow-up"></i></div>
+      <div class="stat-label">Total Withdrawn</div>
+      <div class="stat-value" style="font-size:20px;color:var(--danger)">₹<span th:text="${#numbers.formatDecimal(totalWithdrawn,0,'COMMA',0,'POINT')}">0</span></div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon ic-blue"><i class="fas fa-balance-scale"></i></div>
+      <div class="stat-label">Net Flow</div>
+      <div class="stat-value" style="font-size:20px;color:var(--p)">₹<span th:text="${#numbers.formatDecimal(netBalance,0,'COMMA',0,'POINT')}">0</span></div>
+      <div class="stat-sub">Deposits − Withdrawals</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon ic-orange"><i class="fas fa-calendar-day"></i></div>
+      <div class="stat-label">Today's Transactions</div>
+      <div class="stat-value" th:text="${todayTransactions}">0</div>
+      <div class="stat-sub" th:text="${'Total: '+totalTransactions}">Total</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-list"></i> All Transactions (Recent 20)</div>
+      <span style="font-size:12px;color:var(--m)" th:text="${transactions.size()+' records shown'}">0</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Transaction ID</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Account</th><th>Description</th><th>Channel</th><th>Status</th><th>Date & Time</th></tr></thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(transactions)}"><td colspan="9" class="no-data"><i class="fas fa-inbox"></i><p>No transactions found</p></td></tr>
+          <tr th:each="tx : ${transactions}">
+            <td class="mono" style="font-size:11px" th:text="${tx.transactionId}">TXN</td>
+            <td><span class="badge" th:classappend="${tx.type.name()=='DEPOSIT'?'badge-green':tx.type.name()=='WITHDRAWAL'?'badge-red':tx.type.name()=='TRANSFER'?'badge-blue':'badge-warn'}" th:text="${tx.type}">TYPE</span></td>
+            <td class="mono" style="font-weight:700" th:style="${tx.type.name()=='DEPOSIT' ? 'color:var(--g)' : 'color:var(--danger)'}">₹<span th:text="${#numbers.formatDecimal(tx.amount,0,'COMMA',2,'POINT')}">0</span></td>
+            <td class="mono" style="font-size:12px;color:var(--m)">₹<span th:text="${tx.balanceAfter!=null?#numbers.formatDecimal(tx.balanceAfter,0,'COMMA',2,'POINT'):'N/A'}">0</span></td>
+            <td class="mono" style="font-size:11px;color:var(--m)" th:text="${tx.account?.accountNumber}">ACC</td>
+            <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px" th:text="${tx.description}">Desc</td>
+            <td><span class="badge badge-blue" style="font-size:10px" th:text="${tx.channel}">NET</span></td>
+            <td>
+              <span th:switch="${tx.status.name()}">
+                <span th:case="'SUCCESS'" class="badge badge-green">Success</span>
+                <span th:case="'FAILED'" class="badge badge-red">Failed</span>
+                <span th:case="'REVERSED'" class="badge badge-warn">Reversed</span>
+                <span th:case="*" class="badge" th:text="${tx.status}">Status</span>
+              </span>
+            </td>
+            <td style="font-size:11px;color:var(--m)" th:text="${tx.createdAt!=null?#temporals.format(tx.createdAt,'dd MMM yyyy, HH:mm'):'N/A'}">Date</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

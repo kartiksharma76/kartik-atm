@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM Admin - Support</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+:root{--s:#050D1A;--c:#0A1628;--b:#142233}
+body{background:var(--s)}.sidebar{background:var(--c);border-right-color:var(--b)}
+.nav-item.active{color:#FF6B35;background:rgba(255,107,53,.07);border-left-color:#FF6B35}
+.card{background:var(--c);border-color:var(--b)}
+.data-table td{border-bottom-color:rgba(20,34,51,.8)}
+.respond-row td{background:rgba(255,184,77,.03)}
+.resp-input{background:rgba(255,255,255,.04);border:1px solid var(--b);border-radius:8px;padding:7px 10px;color:var(--t);font-size:12px;font-family:'Space Grotesk',sans-serif;width:200px;transition:all .3s}
+.resp-input:focus{outline:none;border-color:var(--p)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon logo-icon-admin"><i class="fas fa-shield-alt"></i></div>
+    <div><div class="brand-name">Kartik<span style="color:#FF6B35">ATM</span></div>
+    <div style="font-size:10px;background:rgba(255,107,53,.15);color:#FF6B35;border:1px solid rgba(255,107,53,.3);padding:2px 7px;border-radius:20px;font-weight:700;margin-top:3px;display:inline-block">ADMIN</div></div>
+  </div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Overview</div>
+    <a href="/admin/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <div class="nav-section">Management</div>
+    <a href="/admin/users" class="nav-item"><i class="fas fa-users"></i> Users</a>
+    <a href="/admin/accounts" class="nav-item"><i class="fas fa-wallet"></i> Accounts</a>
+    <a href="/admin/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/admin/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans</a>
+    <a href="/admin/support" class="nav-item active"><i class="fas fa-headset"></i> Support</a>
+    <div class="nav-section">System</div>
+    <a href="/dashboard" class="nav-item"><i class="fas fa-user"></i> User View</a>
+    <a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer"></div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <div class="page-title"><i class="fas fa-headset" style="color:#FF6B35"></i> Support Management</div>
+      <div class="page-subtitle" th:text="${countAll+' total • '+countOpen+' open'}">Tickets</div>
+    </div>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+
+  <!-- Stats -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">
+    <div class="stat-card" style="padding:16px">
+      <div class="stat-label">Total Tickets</div>
+      <div class="stat-value" th:text="${countAll}">0</div>
+    </div>
+    <div class="stat-card" style="padding:16px">
+      <div class="stat-label">Open</div>
+      <div class="stat-value" style="color:var(--warn)" th:text="${countOpen}">0</div>
+    </div>
+    <div class="stat-card" style="padding:16px">
+      <div class="stat-label">Resolved</div>
+      <div class="stat-value" style="color:var(--g)" th:text="${countAll - countOpen}">0</div>
+    </div>
+    <div class="stat-card" style="padding:16px">
+      <div class="stat-label">Resolution Rate</div>
+      <div class="stat-value" style="color:var(--p)" th:text="${countAll > 0 ? #numbers.formatDecimal((countAll - countOpen) * 100.0 / countAll, 0, 'POINT', 0, 'POINT') + '%' : '0%'}">0%</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-ticket-alt" style="color:#FF6B35"></i> All Support Tickets</div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Ticket #</th>
+            <th>User</th>
+            <th>Subject</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th>Response / Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(tickets)}">
+            <td colspan="8" class="no-data"><i class="fas fa-headset"></i><p>No tickets yet</p></td>
+          </tr>
+          <tr th:each="t : ${tickets}" th:classappend="${t.status.name()=='OPEN'?'respond-row':''}">
+            <td class="mono" style="font-size:11px" th:text="${t.ticketNumber}">TKT</td>
+            <td>
+              <div style="font-weight:500;font-size:13px" th:text="${t.user?.fullName}">Name</div>
+              <div style="font-size:11px;color:var(--m)" th:text="${t.user?.email}">email</div>
+            </td>
+            <td style="max-width:160px">
+              <div style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" th:text="${t.subject}">Subject</div>
+              <div style="font-size:11px;color:var(--m);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" th:text="${t.description}">Desc</div>
+            </td>
+            <td><span class="badge badge-blue" style="font-size:10px" th:text="${t.category}">CAT</span></td>
+            <td>
+              <span class="badge" th:classappend="${t.priority.name()=='HIGH'||t.priority.name()=='URGENT'?'badge-red':t.priority.name()=='MEDIUM'?'badge-warn':'badge-blue'}" th:text="${t.priority}">P</span>
+            </td>
+            <td>
+              <span th:switch="${t.status.name()}">
+                <span th:case="'OPEN'" class="badge badge-warn">Open</span>
+                <span th:case="'RESOLVED'" class="badge badge-green">Resolved</span>
+                <span th:case="'IN_PROGRESS'" class="badge badge-blue">In Progress</span>
+                <span th:case="'CLOSED'" class="badge" style="background:rgba(107,140,174,.1);color:var(--m)">Closed</span>
+                <span th:case="*" class="badge" th:text="${t.status}">S</span>
+              </span>
+            </td>
+            <td style="font-size:11px;color:var(--m)" th:text="${t.createdAt!=null?#temporals.format(t.createdAt,'dd MMM, HH:mm'):'N/A'}">Date</td>
+            <td>
+              <!-- Respond if OPEN -->
+              <div th:if="${t.status.name()=='OPEN'}">
+                <form th:action="@{/admin/support/{id}/respond(id=${t.id})}" method="post" style="display:flex;flex-direction:column;gap:5px">
+                  <input type="text" name="response" class="resp-input" placeholder="Type your response..." required/>
+                  <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-reply"></i> Respond & Resolve</button>
+                </form>
+              </div>
+              <!-- Show response if resolved -->
+              <div th:if="${t.status.name()!='OPEN' and t.adminResponse != null}" style="font-size:12px;color:var(--m);max-width:180px;overflow:hidden;text-overflow:ellipsis" th:text="${t.adminResponse}">Response</div>
+              <div th:if="${t.status.name()!='OPEN' and t.adminResponse == null}" style="font-size:12px;color:var(--m)">—</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

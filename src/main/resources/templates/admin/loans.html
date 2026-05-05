@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><title>KartikATM Admin - Loans</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+:root{--s:#050D1A;--c:#0A1628;--b:#142233}
+body{background:var(--s)}.sidebar{background:var(--c);border-right-color:var(--b)}
+.nav-item.active{color:#FF6B35;background:rgba(255,107,53,.07);border-left-color:#FF6B35}
+.card{background:var(--c);border-color:var(--b)}
+.data-table td{border-bottom-color:rgba(20,34,51,.8)}
+.pending-alert{background:linear-gradient(135deg,rgba(255,184,77,.08),rgba(255,107,53,.05));border:1px solid rgba(255,184,77,.25);border-radius:14px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--warn)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="logo-icon logo-icon-admin"><i class="fas fa-shield-alt"></i></div><div><div class="brand-name">Kartik<span style="color:#FF6B35">ATM</span></div><div style="font-size:10px;background:rgba(255,107,53,.15);color:#FF6B35;border:1px solid rgba(255,107,53,.3);padding:2px 7px;border-radius:20px;font-weight:700;margin-top:3px;display:inline-block">ADMIN</div></div></div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Overview</div><a href="/admin/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <div class="nav-section">Management</div>
+    <a href="/admin/users" class="nav-item"><i class="fas fa-users"></i> Users</a>
+    <a href="/admin/accounts" class="nav-item"><i class="fas fa-wallet"></i> Accounts</a>
+    <a href="/admin/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/admin/loans" class="nav-item active"><i class="fas fa-hand-holding-usd"></i> Loans</a>
+    <a href="/admin/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <div class="nav-section">System</div><a href="/dashboard" class="nav-item"><i class="fas fa-user"></i> User View</a><a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer"></div>
+</aside>
+<main class="main-content">
+  <div class="page-header">
+    <div><div class="page-title"><i class="fas fa-hand-holding-usd" style="color:#FF6B35"></i> Loan Management</div>
+    <div class="page-subtitle" th:text="${loans.size()+' total loans, '+pendingCount+' pending approval'}">Loans</div></div>
+  </div>
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+  <div th:if="${pendingCount > 0}" class="pending-alert">
+    <i class="fas fa-exclamation-triangle" style="font-size:18px"></i>
+    <strong th:text="${pendingCount}">0</strong>&nbsp;loan application(s) are waiting for your approval
+  </div>
+
+  <!-- Stats -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">
+    <div class="stat-card" style="padding:16px"><div class="stat-label">Total Loans</div><div class="stat-value" th:text="${loans.size()}">0</div></div>
+    <div class="stat-card" style="padding:16px"><div class="stat-label">Pending</div><div class="stat-value" style="color:var(--warn)" th:text="${pendingCount}">0</div></div>
+    <div class="stat-card" style="padding:16px"><div class="stat-label">Active</div><div class="stat-value" style="color:var(--g)" th:text="${activeLoansCount}">0</div></div>
+    <div class="stat-card" style="padding:16px"><div class="stat-label">Rejected</div><div class="stat-value" style="color:var(--danger)" th:text="${rejectedLoansCount}">0</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title"><i class="fas fa-list"></i> All Loan Applications</div></div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Loan #</th><th>Applicant</th><th>Type</th><th>Amount</th><th>EMI / Month</th><th>Rate</th><th>Tenure</th><th>Purpose</th><th>Status</th><th>Applied</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(loans)}"><td colspan="11" class="no-data"><i class="fas fa-hand-holding-usd"></i><p>No loan applications</p></td></tr>
+          <tr th:each="loan : ${loans}" th:classappend="${loan.status.name()=='PENDING' ? '' : ''}">
+            <td class="mono" style="font-size:11px" th:text="${loan.loanNumber}">LOAN</td>
+            <td>
+              <div style="font-weight:500;font-size:13px" th:text="${loan.user?.fullName}">Name</div>
+              <div style="font-size:11px;color:var(--m)" th:text="${loan.user?.phone}">Phone</div>
+            </td>
+            <td><span class="badge badge-blue" th:text="${loan.loanType}">TYPE</span></td>
+            <td class="mono" style="font-weight:700;color:var(--warn)">₹<span th:text="${#numbers.formatDecimal(loan.principalAmount,0,'COMMA',0,'POINT')}">0</span></td>
+            <td class="mono" style="color:var(--p)">₹<span th:text="${#numbers.formatDecimal(loan.emiAmount,0,'COMMA',2,'POINT')}">0</span></td>
+            <td style="color:var(--g)" th:text="${loan.interestRate+'%'}">0%</td>
+            <td style="font-size:12px;color:var(--m)" th:text="${loan.tenureMonths+' months'}">0</td>
+            <td style="font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" th:text="${loan.purpose}">Purpose</td>
+            <td>
+              <span th:switch="${loan.status.name()}">
+                <span th:case="'PENDING'" class="badge badge-warn">Pending</span>
+                <span th:case="'APPROVED'" class="badge badge-blue">Approved</span>
+                <span th:case="'ACTIVE'" class="badge badge-green">Active</span>
+                <span th:case="'REJECTED'" class="badge badge-red">Rejected</span>
+                <span th:case="'CLOSED'" class="badge" style="background:rgba(107,140,174,.1);color:var(--m)">Closed</span>
+                <span th:case="*" class="badge" th:text="${loan.status}">Status</span>
+              </span>
+            </td>
+            <td style="font-size:11px;color:var(--m)" th:text="${loan.appliedAt!=null?#temporals.format(loan.appliedAt,'dd MMM yyyy'):'N/A'}">Date</td>
+            <td>
+              <div style="display:flex;gap:5px" th:if="${loan.status.name()=='PENDING'}">
+                <form th:action="@{/admin/loans/{id}/approve(id=${loan.id})}" method="post">
+                  <button type="submit" class="btn btn-success btn-sm" data-confirm="Approve this loan?"><i class="fas fa-check"></i> Approve</button>
+                </form>
+                <form th:action="@{/admin/loans/{id}/reject(id=${loan.id})}" method="post">
+                  <button type="submit" class="btn btn-danger btn-sm" data-confirm="Reject this loan?"><i class="fas fa-times"></i> Reject</button>
+                </form>
+              </div>
+              <span th:if="${loan.status.name()!='PENDING'}" style="font-size:11px;color:var(--m)" th:text="${loan.approvedBy!=null?'By: '+loan.approvedBy:'—'}">N/A</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

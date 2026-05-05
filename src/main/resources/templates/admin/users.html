@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><title>KartikATM Admin - Users</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+:root{--s:#050D1A;--c:#0A1628;--b:#142233}
+body{background:var(--s)}.sidebar{background:var(--c);border-right-color:var(--b)}
+.nav-item.active{color:#FF6B35;background:rgba(255,107,53,.07);border-left-color:#FF6B35}
+.card{background:var(--c);border-color:var(--b)}
+.data-table td{border-bottom-color:rgba(20,34,51,.8)}
+.user-cell{display:flex;align-items:center;gap:10px}
+.ua{width:34px;height:34px;background:linear-gradient(135deg,var(--p),var(--g));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="logo-icon logo-icon-admin"><i class="fas fa-shield-alt"></i></div><div><div class="brand-name">Kartik<span style="color:#FF6B35">ATM</span></div><div style="font-size:10px;background:rgba(255,107,53,.15);color:#FF6B35;border:1px solid rgba(255,107,53,.3);padding:2px 7px;border-radius:20px;font-weight:700;margin-top:3px;display:inline-block">ADMIN</div></div></div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Overview</div><a href="/admin/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <div class="nav-section">Management</div>
+    <a href="/admin/users" class="nav-item active"><i class="fas fa-users"></i> Users</a>
+    <a href="/admin/accounts" class="nav-item"><i class="fas fa-wallet"></i> Accounts</a>
+    <a href="/admin/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/admin/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans</a>
+    <a href="/admin/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <div class="nav-section">System</div><a href="/dashboard" class="nav-item"><i class="fas fa-user"></i> User View</a><a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer"></div>
+</aside>
+<main class="main-content">
+  <div class="page-header">
+    <div><div class="page-title"><i class="fas fa-users" style="color:#FF6B35"></i> User Management</div>
+    <div class="page-subtitle" th:text="${users.size()+' users found | Total: '+totalUsers+', Active: '+activeUsers}">Users</div></div>
+    <form th:action="@{/admin/users}" method="get" style="display:flex;gap:8px">
+      <div class="input-group"><i class="fas fa-search input-icon"></i>
+        <input type="text" name="search" class="form-control form-control-icon" placeholder="Search name, email, phone..." th:value="${search}" style="width:260px"/>
+      </div>
+      <button type="submit" class="btn btn-primary" style="font-size:13px"><i class="fas fa-search"></i> Search</button>
+      <a th:if="${search != null}" href="/admin/users" class="btn btn-ghost" style="font-size:13px"><i class="fas fa-times"></i></a>
+    </form>
+  </div>
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+
+  <!-- Summary -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">
+    <div class="stat-card" style="padding:16px"><div class="stat-label">Total Users</div><div class="stat-value" th:text="${totalUsers}">0</div></div>
+    <div class="stat-card" style="padding:16px"><div class="stat-label">Active</div><div class="stat-value" style="color:var(--g)" th:text="${activeUsers}">0</div></div>
+    <div class="stat-card" style="padding:16px"><div class="stat-label">Blocked</div><div class="stat-value" style="color:var(--danger)" th:text="${totalUsers - activeUsers}">0</div></div>
+    <div class="stat-card" style="padding:16px"><div class="stat-label">Search Results</div><div class="stat-value" style="color:var(--p)" th:text="${users.size()}">0</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title"><i class="fas fa-users"></i> All Users</div></div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>User</th><th>Username</th><th>Phone</th><th>PAN</th><th>Role</th><th>Status</th><th>Joined</th><th>Last Login</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(users)}"><td colspan="9" class="no-data"><i class="fas fa-users"></i><p>No users found</p></td></tr>
+          <tr th:each="u : ${users}">
+            <td><div class="user-cell"><div class="ua" th:text="${u.fullName.substring(0,1)}">U</div><div><div style="font-weight:500;font-size:13px" th:text="${u.fullName}">Name</div><div style="font-size:11px;color:var(--m)" th:text="${u.email}">email</div></div></div></td>
+            <td class="mono" style="font-size:12px" th:text="${u.username}">user</td>
+            <td style="font-size:12px" th:text="${u.phone?:'—'}">phone</td>
+            <td class="mono" style="font-size:11px;color:var(--m)" th:text="${u.panNumber?:'—'}">PAN</td>
+            <td><span class="badge" th:classappend="${u.role.name()=='ADMIN'?'badge-orange':u.role.name()=='MANAGER'?'badge-purple':'badge-blue'}" th:text="${u.role}">ROLE</span></td>
+            <td><span class="badge" th:classappend="${u.status.name()=='ACTIVE'?'badge-green':u.status.name()=='BLOCKED'?'badge-red':'badge-warn'}" th:text="${u.status}">STATUS</span></td>
+            <td style="font-size:11px;color:var(--m)" th:text="${u.createdAt!=null?#temporals.format(u.createdAt,'dd MMM yyyy'):'N/A'}">Date</td>
+            <td style="font-size:11px;color:var(--m)" th:text="${u.lastLogin!=null?#temporals.format(u.lastLogin,'dd MMM, HH:mm'):'Never'}">Login</td>
+            <td>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <a th:href="@{/admin/users/{id}(id=${u.id})}" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></a>
+                <form th:if="${u.status.name()=='ACTIVE'}" th:action="@{/admin/users/{id}/block(id=${u.id})}" method="post" style="display:inline">
+                  <button type="submit" class="btn btn-danger btn-sm" data-confirm="Block this user?"><i class="fas fa-ban"></i></button>
+                </form>
+                <form th:if="${u.status.name()=='BLOCKED'}" th:action="@{/admin/users/{id}/activate(id=${u.id})}" method="post" style="display:inline">
+                  <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-check"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

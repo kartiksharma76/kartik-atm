@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM - My Accounts</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+.acc-card{background:linear-gradient(135deg,#0D2137 0%,#0A1A2E 60%,#0D2137 100%);border:1px solid var(--b);border-radius:20px;padding:26px;position:relative;overflow:hidden;transition:all .35s;margin-bottom:20px}
+.acc-card:hover{border-color:var(--p);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.acc-card::before{content:'';position:absolute;top:-30px;right:-30px;width:130px;height:130px;background:radial-gradient(circle,rgba(0,212,255,.1),transparent);border-radius:50%}
+.acc-card::after{content:'';position:absolute;bottom:-20px;left:30px;width:80px;height:80px;background:radial-gradient(circle,rgba(0,255,136,.06),transparent);border-radius:50%}
+.acc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.acc-type-badge{background:rgba(0,212,255,.12);color:var(--p);border:1px solid rgba(0,212,255,.25);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.acc-status-active{background:rgba(0,255,136,.15);color:var(--g);border:1px solid rgba(0,255,136,.3);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase}
+.acc-status-frozen{background:rgba(0,212,255,.15);color:var(--p);border:1px solid rgba(0,212,255,.3);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase}
+.acc-status-inactive{background:rgba(107,140,174,.15);color:var(--m);border:1px solid rgba(107,140,174,.3);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase}
+.acc-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--p),var(--g));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.acc-label{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.acc-number{font-family:'JetBrains Mono',monospace;font-size:15px;color:rgba(232,244,253,.65);letter-spacing:2px;margin-bottom:18px}
+.acc-balance-label{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.acc-balance{font-size:34px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--p);margin-bottom:18px}
+.acc-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:16px;border-top:1px solid rgba(26,47,74,.8)}
+.meta-item .ml{font-size:10px;color:var(--m);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.meta-item .mv{font-size:12px;font-weight:600}
+.acc-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn-acc{padding:7px 14px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'Space Grotesk',sans-serif;transition:all .3s;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.btn-stmt{background:rgba(0,212,255,.1);color:var(--p);border:1px solid rgba(0,212,255,.25)}
+.btn-stmt:hover{background:var(--p);color:#0A0F1E}
+.btn-card{background:rgba(255,184,77,.1);color:var(--warn);border:1px solid rgba(255,184,77,.25)}
+.btn-card:hover{background:var(--warn);color:#0A0F1E}
+.btn-pin{background:rgba(155,89,182,.1);color:var(--purple);border:1px solid rgba(155,89,182,.25)}
+.btn-pin:hover{background:var(--purple);color:white}
+.atm-card-vis{background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid rgba(255,184,77,.2);border-radius:14px;padding:16px 20px;margin-top:12px;display:flex;align-items:center;justify-content:space-between}
+.chip{width:36px;height:28px;background:linear-gradient(135deg,#D4A843,#B8860B);border-radius:5px}
+.card-num{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--warn);letter-spacing:2px}
+.card-exp{font-size:11px;color:var(--m)}
+.new-acc-btn{background:rgba(13,27,42,.4);border:2px dashed var(--b);border-radius:20px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:240px;cursor:pointer;transition:all .3s;width:100%;text-align:center}
+.new-acc-btn:hover{border-color:var(--p);background:rgba(0,212,255,.04)}
+.new-acc-icon{width:56px;height:56px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--p);margin:0 auto 14px}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(5px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--c);border:1px solid var(--b);border-radius:22px;padding:32px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.modal-sub{color:var(--m);font-size:14px;margin-bottom:24px}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.type-opt{background:rgba(255,255,255,.03);border:1px solid var(--b);border-radius:12px;padding:14px;cursor:pointer;transition:all .3s;text-align:center}
+.type-opt:hover,.type-opt.selected{border-color:var(--p);background:rgba(0,212,255,.06)}
+.type-opt i{font-size:22px;color:var(--p);margin-bottom:8px;display:block}
+.type-opt .tl{font-size:13px;font-weight:600}
+.type-opt .ts{font-size:11px;color:var(--g);margin-top:3px}
+.modal-footer{display:flex;gap:10px;margin-top:8px}
+.modal-cancel{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--b);color:var(--m);border-radius:10px;padding:12px;font-size:14px;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:all .3s}
+.modal-cancel:hover{border-color:var(--danger);color:var(--danger)}
+.modal-confirm{flex:2;background:linear-gradient(135deg,var(--p),#0099CC);color:#0A0F1E;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:all .3s}
+.modal-confirm:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,212,255,.3)}
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon logo-icon-user"><i class="fas fa-university"></i></div>
+    <div><div class="brand-name">Kartik<span style="color:var(--p)">ATM</span></div><div style="font-size:11px;color:var(--m);font-family:'JetBrains Mono',monospace">v2.0</div></div>
+  </div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Main</div>
+    <a href="/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="/accounts" class="nav-item active"><i class="fas fa-wallet"></i> My Accounts</a>
+    <a href="/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans & EMI</a>
+    <div class="nav-section">Banking</div>
+    <a href="/beneficiaries" class="nav-item"><i class="fas fa-users"></i> Beneficiaries</a>
+    <a href="/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <a href="/notifications" class="nav-item">
+      <i class="fas fa-bell"></i> Notifications
+      <span th:if="${unreadCount > 0}" class="notif-badge" th:text="${unreadCount}">0</span>
+    </a>
+    <div class="nav-section">Account</div>
+    <a href="/profile" class="nav-item"><i class="fas fa-user-cog"></i> Profile</a>
+    <a th:if="${user.role.name()=='ADMIN'}" href="/admin/dashboard" class="nav-item"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+    <a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-avatar" th:text="${user.fullName.substring(0,1)}">U</div>
+      <div><div style="font-size:13px;font-weight:600;line-height:1.3" th:text="${user.fullName}">User</div><div style="font-size:11px;color:var(--m)" th:text="${user.role}">ROLE</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <div class="page-title"><i class="fas fa-wallet" style="color:var(--p)"></i> My Accounts</div>
+      <div class="page-subtitle" th:text="${accounts.size()+' account(s) registered'}">Accounts</div>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('newAccModal').classList.add('show')">
+      <i class="fas fa-plus"></i> Open New Account
+    </button>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+  <div th:if="${error}" class="alert alert-error"><i class="fas fa-times-circle"></i><span th:text="${error}"></span></div>
+
+  <!-- Stats -->
+  <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat-card">
+      <div class="stat-card-icon ic-blue"><i class="fas fa-wallet"></i></div>
+      <div class="stat-label">Total Accounts</div>
+      <div class="stat-value" th:text="${accounts.size()}">0</div>
+      <div class="stat-sub">Active bank accounts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon ic-green"><i class="fas fa-rupee-sign"></i></div>
+      <div class="stat-label">Total Balance</div>
+      <div class="stat-value" style="font-size:22px">₹<span th:text="${#numbers.formatDecimal(totalAccountsBalance,0,'COMMA',2,'POINT')}">0</span></div>
+      <div class="stat-sub">Across all accounts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon ic-warn"><i class="fas fa-credit-card"></i></div>
+      <div class="stat-label">ATM Cards</div>
+      <div class="stat-value" th:text="${atmCardsIssued}">0</div>
+      <div class="stat-sub">Cards issued</div>
+    </div>
+  </div>
+
+  <!-- Account Cards -->
+  <div class="acc-grid">
+    <div th:each="acc : ${accounts}" style="position:relative">
+      <div class="acc-card">
+        <div class="acc-top">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+              <div class="acc-icon"><i class="fas fa-university"></i></div>
+              <span class="acc-type-badge" th:text="${acc.accountType}">SAVINGS</span>
+            </div>
+            <span th:switch="${acc.status.name()}">
+              <span th:case="'ACTIVE'" class="acc-status-active">● Active</span>
+              <span th:case="'FROZEN'" class="acc-status-frozen">● Frozen</span>
+              <span th:case="*" class="acc-status-inactive" th:text="${acc.status}">Status</span>
+            </span>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:var(--m);margin-bottom:3px">IFSC Code</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600" th:text="${acc.ifscCode}">KATM</div>
+          </div>
+        </div>
+
+        <div class="acc-label">Account Number</div>
+        <div class="acc-number" th:text="${acc.accountNumber}" onclick="copyText(this.textContent)" style="cursor:pointer" title="Click to copy">KATM...</div>
+
+        <div class="acc-balance-label">Available Balance</div>
+        <div class="acc-balance">₹<span th:text="${#numbers.formatDecimal(acc.balance,0,'COMMA',2,'POINT')}">0.00</span></div>
+
+        <div class="acc-meta">
+          <div class="meta-item"><div class="ml">Branch</div><div class="mv" th:text="${acc.branchName?:'Main Branch'}">Branch</div></div>
+          <div class="meta-item"><div class="ml">Interest</div><div class="mv" style="color:var(--g)" th:text="${acc.interestRate+'% p.a.'}">4%</div></div>
+          <div class="meta-item"><div class="ml">Daily Limit</div><div class="mv">₹<span th:text="${#numbers.formatDecimal(acc.dailyWithdrawLimit,0,'COMMA',0,'POINT')}">50,000</span></div></div>
+          <div class="meta-item"><div class="ml">Min Balance</div><div class="mv">₹<span th:text="${#numbers.formatDecimal(acc.minimumBalance,0,'COMMA',0,'POINT')}">500</span></div></div>
+          <div class="meta-item"><div class="ml">Nominee</div><div class="mv" th:text="${acc.nomineeName?:'Not Set'}">-</div></div>
+          <div class="meta-item"><div class="ml">Opened</div><div class="mv" th:text="${acc.openedAt!=null?#temporals.format(acc.openedAt,'dd MMM yy'):'N/A'}">Date</div></div>
+        </div>
+
+        <!-- ATM Card Section -->
+        <div th:if="${acc.atmCardIssued}" class="atm-card-vis">
+          <div class="chip"></div>
+          <div>
+            <div class="card-num" th:text="${acc.atmCardNumber?:'**** **** **** ****'}">**** ****</div>
+            <div class="card-exp" th:text="${acc.cardExpiryDate!=null?'Exp: '+#temporals.format(acc.cardExpiryDate,'MM/yy'):''}">Exp:</div>
+          </div>
+          <div style="font-size:22px;color:var(--warn)"><i class="fas fa-credit-card"></i></div>
+        </div>
+
+        <div class="acc-actions">
+          <!-- Statement Download -->
+          <a th:href="@{/transactions/statement(accountId=${acc.id})}" class="btn-acc btn-stmt"><i class="fas fa-file-csv"></i> Statement</a>
+          <!-- View Transactions -->
+          <a th:href="@{/transactions(accountId=${acc.id})}" class="btn-acc btn-stmt"><i class="fas fa-list"></i> History</a>
+          <!-- Issue ATM Card -->
+          <form th:if="${!acc.atmCardIssued}" th:action="@{/accounts/{id}/atm/issue(id=${acc.id})}" method="post" style="display:inline">
+            <button type="submit" class="btn-acc btn-card" onclick="return confirm('Issue ATM card for this account?')"><i class="fas fa-credit-card"></i> Issue Card</button>
+          </form>
+          <!-- Set ATM PIN -->
+          <button th:if="${acc.atmCardIssued}" class="btn-acc btn-pin" onclick="openPinModal([[${acc.id}]])"><i class="fas fa-key"></i> Set PIN</button>
+          <!-- Nominee -->
+          <button class="btn-acc" style="background:rgba(0,255,136,.1);color:var(--g);border:1px solid rgba(0,255,136,.25)" onclick="openNomineeModal([[${acc.id}]],'[[${acc.nomineeName}]]','[[${acc.nomineeRelation}]]')"><i class="fas fa-user-friends"></i> Nominee</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Account Card -->
+    <div>
+      <button class="new-acc-btn" onclick="document.getElementById('newAccModal').classList.add('show')">
+        <div class="new-acc-icon"><i class="fas fa-plus"></i></div>
+        <div style="font-size:15px;font-weight:600;color:var(--t);margin-bottom:6px">Open New Account</div>
+        <div style="font-size:13px;color:var(--m)">Savings • Current • FD • RD</div>
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- New Account Modal -->
+<div class="modal-overlay" id="newAccModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal">
+    <h3>🏦 Open New Account</h3>
+    <div class="modal-sub">Choose account type and add nominee details</div>
+    <form th:action="@{/accounts/create}" method="post">
+      <div style="margin-bottom:16px">
+        <div class="form-label">Select Account Type *</div>
+        <div class="type-grid">
+          <label class="type-opt selected" onclick="selectType(this)"><input type="radio" name="type" value="SAVINGS" style="display:none" checked/><i class="fas fa-piggy-bank"></i><div class="tl">Savings</div><div class="ts">4% p.a.</div></label>
+          <label class="type-opt" onclick="selectType(this)"><input type="radio" name="type" value="CURRENT" style="display:none"/><i class="fas fa-briefcase"></i><div class="tl">Current</div><div class="ts">No interest</div></label>
+          <label class="type-opt" onclick="selectType(this)"><input type="radio" name="type" value="FIXED_DEPOSIT" style="display:none"/><i class="fas fa-lock"></i><div class="tl">Fixed Deposit</div><div class="ts">7.5% p.a.</div></label>
+          <label class="type-opt" onclick="selectType(this)"><input type="radio" name="type" value="RECURRING_DEPOSIT" style="display:none"/><i class="fas fa-sync-alt"></i><div class="tl">Recurring Deposit</div><div class="ts">6.5% p.a.</div></label>
+        </div>
+      </div>
+      <div style="background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.2);border-radius:12px;padding:14px;margin-bottom:18px">
+        <div style="font-size:12px;color:var(--m);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Account Benefits</div>
+        <div style="display:flex;gap:14px;font-size:12px;color:var(--m)"><span>✅ Free ATM Card</span><span>✅ Net Banking</span><span>✅ UPI Support</span></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label">Nominee Name</label><input type="text" name="nomineeName" class="form-control" placeholder="Full name"/></div>
+        <div class="form-group"><label class="form-label">Relation</label><input type="text" name="nomineeRelation" class="form-control" placeholder="e.g. Father, Spouse"/></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-cancel" onclick="document.getElementById('newAccModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="modal-confirm"><i class="fas fa-check"></i> Open Account</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Set PIN Modal -->
+<div class="modal-overlay" id="pinModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal">
+    <h3>🔐 Set ATM PIN</h3>
+    <div class="modal-sub">Enter a new 4-digit PIN for your ATM card</div>
+    <form id="pinForm" method="post">
+      <div class="form-group"><label class="form-label">New PIN (4 digits)</label>
+        <div class="input-group"><i class="fas fa-key input-icon"></i><input type="password" id="pinInput" name="pin" class="form-control form-control-icon" placeholder="••••" maxlength="4" pattern="[0-9]{4}" required/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Confirm PIN</label>
+        <div class="input-group"><i class="fas fa-lock input-icon"></i><input type="password" id="confirmPinInput" name="confirmPin" class="form-control form-control-icon" placeholder="••••" maxlength="4" required/></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-cancel" onclick="document.getElementById('pinModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="modal-confirm" onclick="return validatePin()"><i class="fas fa-save"></i> Save PIN</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Nominee Modal -->
+<div class="modal-overlay" id="nomineeModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal">
+    <h3>👤 Update Nominee</h3>
+    <div class="modal-sub">Add or update the nominee for this account</div>
+    <form id="nomineeForm" method="post">
+      <div class="form-group"><label class="form-label">Nominee Full Name *</label><input type="text" id="nomineeName" name="nomineeName" class="form-control" required/></div>
+      <div class="form-group"><label class="form-label">Relation *</label>
+        <select name="nomineeRelation" class="form-control">
+          <option>Father</option><option>Mother</option><option>Spouse</option><option>Son</option><option>Daughter</option><option>Brother</option><option>Sister</option><option>Other</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-cancel" onclick="document.getElementById('nomineeModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="modal-confirm"><i class="fas fa-save"></i> Save Nominee</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js" crossorigin="anonymous" defer></script>
+<script th:src="@{/js/main.js}"></script>
+<script>
+function selectType(el) {
+  document.querySelectorAll('.type-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function openPinModal(accountId) {
+  document.getElementById('pinForm').action = '/accounts/' + accountId + '/atm/set-pin';
+  document.getElementById('pinModal').classList.add('show');
+}
+function openNomineeModal(accountId, name, relation) {
+  document.getElementById('nomineeForm').action = '/accounts/' + accountId + '/nominee';
+  document.getElementById('nomineeName').value = name !== 'null' ? name : '';
+  document.getElementById('nomineeModal').classList.add('show');
+}
+function validatePin() {
+  const p = document.getElementById('pinInput').value;
+  const cp = document.getElementById('confirmPinInput').value;
+  if (!/^\d{4}$/.test(p)) { alert('PIN must be exactly 4 digits'); return false; }
+  if (p !== cp) { alert('PINs do not match'); return false; }
+  return true;
+}
+function copyText(text) {
+  navigator.clipboard.writeText(text.trim()).then(() => {
+    showToast('Account number copied!', 'success');
+  });
+}
+function showToast(msg, type) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:rgba(0,255,136,.15);border:1px solid rgba(0,255,136,.4);color:#00FF88;padding:12px 20px;border-radius:12px;font-family:Space Grotesk,sans-serif;font-size:14px;font-weight:500;z-index:9999';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+</script>
+</body>
+</html>

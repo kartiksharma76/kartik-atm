@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM - Transactions</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+.tab-bar{display:flex;gap:8px;margin-bottom:22px;background:var(--c);border:1px solid var(--b);border-radius:14px;padding:6px}
+.tab{flex:1;padding:10px 6px;text-align:center;border-radius:10px;cursor:pointer;font-size:13px;font-weight:500;color:var(--m);transition:all .3s;border:none;background:transparent;font-family:'Space Grotesk',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px}
+.tab.active,.tab:hover{background:linear-gradient(135deg,var(--p),#0099CC);color:#0A0F1E;font-weight:600}
+.tab.active-withdraw,.tab.tab-withdraw:hover{background:linear-gradient(135deg,var(--danger),#CC003D);color:white}
+.tab.active-transfer,.tab.tab-transfer:hover{background:linear-gradient(135deg,var(--warn),#E09000);color:#0A0F1E}
+.panel{display:none}.panel.active{display:block}
+.filter-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end}
+.filter-row .form-group{margin-bottom:0;flex:1;min-width:130px}
+.tx-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(26,47,74,.5)}
+.tx-row:last-child{border-bottom:none}
+.tx-row:hover{background:rgba(255,255,255,.01);padding-left:4px;padding-right:4px;border-radius:8px;margin:0 -4px}
+.tx-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.tx-dep{background:rgba(0,255,136,.1);color:var(--g)}
+.tx-with{background:rgba(255,77,109,.1);color:var(--danger)}
+.tx-trans{background:rgba(0,212,255,.1);color:var(--p)}
+.tx-pay{background:rgba(255,184,77,.1);color:var(--warn)}
+.tx-rev{background:rgba(155,89,182,.1);color:var(--purple)}
+.tx-desc{font-size:14px;font-weight:500;line-height:1.3}
+.tx-sub{font-size:11px;color:var(--m);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.tx-channel{font-size:10px;color:var(--m);margin-top:2px}
+.tx-amt-pos{font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--g)}
+.tx-amt-neg{font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--danger)}
+.tx-bal{font-size:11px;color:var(--m);margin-top:2px;text-align:right}
+.btn-full{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.bene-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:16px}
+.bene-chip{background:rgba(255,255,255,.03);border:1px solid var(--b);border-radius:10px;padding:8px 10px;cursor:pointer;transition:all .3s;text-align:center;font-size:12px;color:var(--m)}
+.bene-chip:hover{border-color:var(--p);color:var(--p)}
+.bene-chip-name{font-weight:600;font-size:13px;margin-bottom:2px;color:var(--t)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon logo-icon-user"><i class="fas fa-university"></i></div>
+    <div><div class="brand-name">Kartik<span style="color:var(--p)">ATM</span></div></div>
+  </div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Main</div>
+    <a href="/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="/accounts" class="nav-item"><i class="fas fa-wallet"></i> My Accounts</a>
+    <a href="/transactions" class="nav-item active"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans & EMI</a>
+    <div class="nav-section">Banking</div>
+    <a href="/beneficiaries" class="nav-item"><i class="fas fa-users"></i> Beneficiaries</a>
+    <a href="/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i> Notifications<span th:if="${unreadCount > 0}" class="notif-badge" th:text="${unreadCount}">0</span></a>
+    <div class="nav-section">Account</div>
+    <a href="/profile" class="nav-item"><i class="fas fa-user-cog"></i> Profile</a>
+    <a th:if="${user.role.name()=='ADMIN'}" href="/admin/dashboard" class="nav-item"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+    <a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer"><div class="user-mini"><div class="user-avatar" th:text="${user.fullName.substring(0,1)}">U</div><div><div style="font-size:13px;font-weight:600" th:text="${user.fullName}">User</div></div></div></div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div><div class="page-title"><i class="fas fa-exchange-alt" style="color:var(--p)"></i> Transactions</div>
+    <div class="page-subtitle">Deposit • Withdraw • Transfer • Statement</div></div>
+    <!-- Statement Download -->
+    <div th:if="${selectedAccountId != null}" style="display:flex;gap:8px">
+      <a th:href="@{/transactions/statement(accountId=${selectedAccountId},fromDate=${fromDate},toDate=${toDate})}" class="btn btn-ghost" style="font-size:13px"><i class="fas fa-file-csv"></i> Download CSV</a>
+    </div>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+  <div th:if="${error}" class="alert alert-error"><i class="fas fa-times-circle"></i><span th:text="${error}"></span></div>
+
+  <div class="content-grid">
+    <!-- Left: Action forms -->
+    <div>
+      <div class="tab-bar">
+        <button class="tab active" id="tab-deposit" onclick="switchTab('deposit',this)"><i class="fas fa-arrow-down"></i> Deposit</button>
+        <button class="tab" id="tab-withdraw" onclick="switchTab('withdraw',this)"><i class="fas fa-arrow-up"></i> Withdraw</button>
+        <button class="tab" id="tab-transfer" onclick="switchTab('transfer',this)"><i class="fas fa-paper-plane"></i> Transfer</button>
+      </div>
+
+      <!-- DEPOSIT -->
+      <div id="panel-deposit" class="panel active card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-arrow-down" style="color:var(--g)"></i> Deposit Money</div></div>
+        <div class="card-body">
+          <form th:action="@{/transactions/deposit}" method="post">
+            <div class="form-group"><label class="form-label">Select Account *</label>
+              <select name="accountId" class="form-control" onchange="updateAccountInfo(this,'deposit')" required>
+                <option value="" th:if="${accounts.isEmpty()}" disabled selected>— No accounts found —</option>
+                <option th:each="acc : ${accounts}" th:value="${acc.id}"
+                  th:selected="${acc.id == selectedAccountId}"
+                  th:text="${acc.accountType + ' — ' + acc.accountNumber + ' | Bal: ₹' + #numbers.formatDecimal(acc.balance,0,'COMMA',2,'POINT')}">Account</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Amount (₹) *</label>
+              <div class="input-group"><i class="fas fa-rupee-sign input-icon"></i>
+                <input type="number" name="amount" class="form-control form-control-icon" placeholder="Enter amount" min="1" max="1000000" step="0.01" required/>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Description</label>
+              <input type="text" name="description" class="form-control" placeholder="e.g. Salary, Cash Deposit" value="Cash Deposit"/>
+            </div>
+            <div style="background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.2);border-radius:10px;padding:11px 14px;margin-bottom:16px;font-size:12px;color:var(--m)">
+              <i class="fas fa-info-circle" style="color:var(--g)"></i> Max single deposit: <strong style="color:var(--g)">₹10,00,000</strong>
+            </div>
+            <button type="submit" class="btn btn-success btn-full"><i class="fas fa-arrow-down"></i> Deposit Now</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- WITHDRAW -->
+      <div id="panel-withdraw" class="panel card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-arrow-up" style="color:var(--danger)"></i> Withdraw Cash</div></div>
+        <div class="card-body">
+          <form th:action="@{/transactions/withdraw}" method="post">
+            <div class="form-group"><label class="form-label">Select Account *</label>
+              <select name="accountId" class="form-control" required>
+                <option value="" th:if="${accounts.isEmpty()}" disabled selected>— No accounts found —</option>
+                <option th:each="acc : ${accounts}" th:value="${acc.id}"
+                  th:selected="${acc.id == selectedAccountId}"
+                  th:text="${acc.accountType + ' — ' + acc.accountNumber + ' | Bal: ₹' + #numbers.formatDecimal(acc.balance,0,'COMMA',2,'POINT')}">Account</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Amount (₹) *</label>
+              <div class="input-group"><i class="fas fa-rupee-sign input-icon"></i>
+                <input type="number" name="amount" class="form-control form-control-icon" placeholder="Enter amount" min="1" step="0.01" required/>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Description</label>
+              <input type="text" name="description" class="form-control" placeholder="e.g. ATM Withdrawal" value="ATM Withdrawal"/>
+            </div>
+            <div style="background:rgba(255,184,77,.07);border:1px solid rgba(255,184,77,.2);border-radius:10px;padding:11px 14px;margin-bottom:16px;font-size:12px;color:var(--warn)">
+              <i class="fas fa-exclamation-triangle"></i> Daily limit: <strong>₹50,000</strong> | Min balance required: <strong>₹500</strong>
+            </div>
+            <button type="submit" class="btn btn-danger btn-full"><i class="fas fa-arrow-up"></i> Withdraw Cash</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TRANSFER -->
+      <div id="panel-transfer" class="panel card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-paper-plane" style="color:var(--p)"></i> Fund Transfer</div></div>
+        <div class="card-body">
+          <!-- Quick Beneficiaries -->
+          <div th:if="${!#lists.isEmpty(beneficiaries)}">
+            <div class="form-label">Quick Transfer to Saved Beneficiaries</div>
+            <div class="bene-quick">
+              <div th:each="b : ${beneficiaries}" class="bene-chip" onclick="fillBeneficiary('[[${b.accountNumber}]]')">
+                <div class="bene-chip-name" th:text="${b.nickname}">Name</div>
+                <div th:text="${b.bankName}">Bank</div>
+              </div>
+            </div>
+          </div>
+          <form th:action="@{/transactions/transfer}" method="post">
+            <div class="form-group"><label class="form-label">From Account *</label>
+              <select name="fromAccountId" class="form-control" required>
+                <option value="" th:if="${accounts.isEmpty()}" disabled selected>— No accounts found —</option>
+                <option th:each="acc : ${accounts}" th:value="${acc.id}"
+                  th:selected="${acc.id == selectedAccountId}"
+                  th:text="${acc.accountType + ' — ' + acc.accountNumber + ' | ₹' + #numbers.formatDecimal(acc.balance,0,'COMMA',2,'POINT')}">Account</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">To Account Number *</label>
+              <div class="input-group"><i class="fas fa-university input-icon"></i>
+                <input type="text" id="toAccInput" name="toAccountNumber" class="form-control form-control-icon" placeholder="e.g. KATM001100002" required/>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Amount (₹) *</label>
+              <div class="input-group"><i class="fas fa-rupee-sign input-icon"></i>
+                <input type="number" name="amount" class="form-control form-control-icon" placeholder="Enter amount" min="1" step="0.01" required/>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Remarks</label>
+              <input type="text" name="description" class="form-control" placeholder="Transfer purpose" value="Fund Transfer"/>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full"><i class="fas fa-paper-plane"></i> Transfer Now</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Transaction History -->
+    <div>
+      <div class="card" style="height:100%">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-history"></i> Transaction History</div>
+          <form th:action="@{/transactions}" method="get" style="display:flex;gap:6px;align-items:center">
+            <select name="accountId" class="form-control" style="padding:6px 10px;font-size:12px;width:auto;border-radius:8px" onchange="this.form.submit()">
+              <option th:each="acc : ${accounts}" th:value="${acc.id}"
+                th:selected="${acc.id == selectedAccountId}"
+                th:text="${acc.accountType}">Account</option>
+            </select>
+          </form>
+        </div>
+
+        <!-- Date + Type Filter -->
+        <div style="padding:14px 22px;border-bottom:1px solid var(--b)">
+          <form th:action="@{/transactions}" method="get" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+            <input type="hidden" name="accountId" th:value="${selectedAccountId}"/>
+            <div class="form-group" style="margin:0;flex:1;min-width:110px"><label class="form-label" style="font-size:10px">From Date</label>
+              <input type="date" name="fromDate" class="form-control" style="padding:7px 10px;font-size:12px" th:value="${fromDate}"/>
+            </div>
+            <div class="form-group" style="margin:0;flex:1;min-width:110px"><label class="form-label" style="font-size:10px">To Date</label>
+              <input type="date" name="toDate" class="form-control" style="padding:7px 10px;font-size:12px" th:value="${toDate}"/>
+            </div>
+            <div class="form-group" style="margin:0;flex:1;min-width:110px"><label class="form-label" style="font-size:10px">Type</label>
+              <select name="type" class="form-control" style="padding:7px 10px;font-size:12px">
+                <option value="ALL" th:selected="${selectedType == null || selectedType == 'ALL'}">All Types</option>
+                <option th:each="t : ${txTypes}" th:value="${t}" th:text="${t}" th:selected="${selectedType == t.name()}">Type</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-filter"></i> Filter</button>
+            <a th:href="@{/transactions(accountId=${selectedAccountId})}" class="btn btn-ghost btn-sm"><i class="fas fa-times"></i></a>
+          </form>
+        </div>
+
+        <div style="padding:8px 22px;overflow-y:auto;max-height:580px">
+          <div th:if="${transactions == null or #lists.isEmpty(transactions)}" class="no-data">
+            <i class="fas fa-inbox"></i><p>No transactions found</p>
+          </div>
+          <div th:each="tx : ${transactions}" class="tx-row">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="tx-icon" th:classappend="${tx.type.name()=='DEPOSIT'?'tx-dep':tx.type.name()=='WITHDRAWAL'?'tx-with':tx.type.name()=='TRANSFER'?'tx-trans':tx.type.name()=='REVERSAL'?'tx-rev':'tx-pay'}">
+                <i th:class="${tx.type.name()=='DEPOSIT'?'fas fa-arrow-down':tx.type.name()=='WITHDRAWAL'?'fas fa-arrow-up':tx.type.name()=='TRANSFER'?'fas fa-paper-plane':tx.type.name()=='REVERSAL'?'fas fa-undo':'fas fa-credit-card'}"></i>
+              </div>
+              <div>
+                <div class="tx-desc" th:text="${tx.description}">Description</div>
+                <div class="tx-sub" th:text="${tx.transactionId}">TXN ID</div>
+                <div class="tx-channel" th:text="${tx.createdAt!=null?#temporals.format(tx.createdAt,'dd MMM yyyy, HH:mm'):'' + ' • ' + (tx.channel?:'')}">Date</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div th:classappend="${tx.type.name()=='DEPOSIT'?'tx-amt-pos':'tx-amt-neg'}">
+                <span th:text="${tx.type.name()=='DEPOSIT'?'+':'-'}"></span>₹<span th:text="${#numbers.formatDecimal(tx.amount,0,'COMMA',2,'POINT')}">0</span>
+              </div>
+              <div class="tx-bal">Bal: ₹<span th:text="${tx.balanceAfter!=null?#numbers.formatDecimal(tx.balanceAfter,0,'COMMA',2,'POINT'):'--'}">0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script th:src="@{/js/main.js}"></script>
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => { t.classList.remove('active'); });
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+function fillBeneficiary(accNum) {
+  document.getElementById('toAccInput').value = accNum;
+  switchTab('transfer', document.getElementById('tab-transfer'));
+}
+// Auto-switch to tab from URL hash
+var hash = location.hash.replace('#','');
+if (['deposit','withdraw','transfer'].includes(hash))
+  switchTab(hash, document.getElementById('tab-' + hash));
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM - Beneficiaries</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+.bene-card{background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:16px;padding:20px;display:flex;align-items:center;justify-content:space-between;transition:all .3s;margin-bottom:12px}
+.bene-card:hover{border-color:rgba(0,212,255,.25);background:rgba(0,212,255,.02)}
+.bene-avatar{width:50px;height:50px;background:linear-gradient(135deg,var(--p),var(--g));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0}
+.bene-name{font-size:15px;font-weight:600;margin-bottom:2px}
+.bene-nick{font-size:12px;color:var(--g);margin-bottom:4px}
+.bene-acc{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--m)}
+.bene-bank{font-size:12px;color:var(--m)}
+.bene-actions{display:flex;gap:8px;flex-shrink:0}
+.btn-transfer{background:rgba(0,212,255,.1);color:var(--p);border:1px solid rgba(0,212,255,.25);border-radius:9px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:all .3s;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn-transfer:hover{background:var(--p);color:#0A0F1E}
+.btn-del{background:rgba(255,77,109,.08);color:var(--danger);border:1px solid rgba(255,77,109,.2);border-radius:9px;padding:7px 10px;font-size:12px;cursor:pointer;transition:all .3s;font-family:'Space Grotesk',sans-serif}
+.btn-del:hover{background:var(--danger);color:white}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon logo-icon-user"><i class="fas fa-university"></i></div>
+    <div><div class="brand-name">Kartik<span style="color:var(--p)">ATM</span></div></div>
+  </div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Main</div>
+    <a href="/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="/accounts" class="nav-item"><i class="fas fa-wallet"></i> My Accounts</a>
+    <a href="/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans & EMI</a>
+    <div class="nav-section">Banking</div>
+    <a href="/beneficiaries" class="nav-item active"><i class="fas fa-users"></i> Beneficiaries</a>
+    <a href="/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i> Notifications
+      <span th:if="${unreadCount > 0}" class="notif-badge" th:text="${unreadCount}">0</span>
+    </a>
+    <div class="nav-section">Account</div>
+    <a href="/profile" class="nav-item"><i class="fas fa-user-cog"></i> Profile</a>
+    <a th:if="${user.role.name()=='ADMIN'}" href="/admin/dashboard" class="nav-item"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+    <a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-avatar" th:text="${user.fullName.substring(0,1)}">U</div>
+      <div><div style="font-size:13px;font-weight:600" th:text="${user.fullName}">User</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <div class="page-title"><i class="fas fa-users" style="color:var(--p)"></i> Beneficiaries</div>
+      <div class="page-subtitle" th:text="${beneficiaries.size()+' saved payees'}">Manage your saved payees for quick transfers</div>
+    </div>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+  <div th:if="${error}" class="alert alert-error"><i class="fas fa-times-circle"></i><span th:text="${error}"></span></div>
+
+  <div class="content-grid">
+    <!-- Left: Beneficiary List -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-users"></i> Saved Beneficiaries</div>
+          <span style="font-size:12px;color:var(--m)" th:text="${beneficiaries.size()+' total'}">0</span>
+        </div>
+        <div class="card-body">
+          <div th:if="${#lists.isEmpty(beneficiaries)}" class="no-data">
+            <i class="fas fa-user-plus"></i>
+            <p>No beneficiaries added yet.<br/>Add payees to enable quick transfers.</p>
+          </div>
+          <div th:each="b : ${beneficiaries}" class="bene-card">
+            <div style="display:flex;align-items:center;gap:14px">
+              <div class="bene-avatar" th:text="${b.name.substring(0,1)}">A</div>
+              <div>
+                <div class="bene-name" th:text="${b.name}">Name</div>
+                <div class="bene-nick" th:if="${b.nickname != null and !b.nickname.isEmpty()}" th:text="'(' + ${b.nickname} + ')'">Nick</div>
+                <div class="bene-acc" th:text="${b.accountNumber}">Account</div>
+                <div class="bene-bank" th:text="${b.bankName + ' | ' + b.ifscCode}">Bank</div>
+              </div>
+            </div>
+            <div class="bene-actions">
+              <a th:href="@{/transactions(accountId=${accounts[0].id})}" class="btn-transfer"
+                 onclick="sessionStorage.setItem('quickTo','[[${b.accountNumber}]]')">
+                <i class="fas fa-paper-plane"></i> Transfer
+              </a>
+              <form th:action="@{/beneficiaries/{id}/delete(id=${b.id})}" method="post" style="display:inline">
+                <button type="submit" class="btn-del" data-confirm="Remove this beneficiary?">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Add Beneficiary Form -->
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-user-plus"></i> Add New Beneficiary</div></div>
+        <div class="card-body">
+          <form th:action="@{/beneficiaries/add}" method="post">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <div class="input-group"><i class="fas fa-user input-icon"></i>
+                <input type="text" name="name" class="form-control form-control-icon" placeholder="Beneficiary full name" required/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nickname</label>
+              <div class="input-group"><i class="fas fa-tag input-icon"></i>
+                <input type="text" name="nickname" class="form-control form-control-icon" placeholder="e.g. Dad, Wife, Office"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Account Number *</label>
+              <div class="input-group"><i class="fas fa-university input-icon"></i>
+                <input type="text" name="accountNumber" class="form-control form-control-icon" placeholder="e.g. KATM001100001" required/>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Bank Name *</label>
+                <input type="text" name="bankName" class="form-control" placeholder="Bank name" value="KartikATM Bank" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">IFSC Code *</label>
+                <input type="text" name="ifscCode" class="form-control" placeholder="IFSC" value="KATM0001234" required/>
+              </div>
+            </div>
+            <div style="background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:var(--m)">
+              <i class="fas fa-info-circle" style="color:var(--p)"></i>
+              Always verify account number before adding. Transfers to wrong accounts cannot be reversed.
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">
+              <i class="fas fa-plus"></i> Add Beneficiary
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Transfer shortcuts tip -->
+      <div style="background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.15);border-radius:14px;padding:16px;margin-top:16px">
+        <div style="font-size:13px;font-weight:600;color:var(--g);margin-bottom:8px"><i class="fas fa-lightbulb"></i> Quick Transfer Tip</div>
+        <div style="font-size:13px;color:var(--m)">You can also select a beneficiary directly from the <a href="/transactions#transfer" style="color:var(--p)">Transfer tab</a> on the Transactions page to autofill the account number.</div>
+      </div>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

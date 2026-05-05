@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM - Notifications</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+.notif-item{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-bottom:1px solid rgba(26,47,74,.5);transition:all .3s}
+.notif-item:last-child{border-bottom:none}
+.notif-item.unread{background:rgba(0,212,255,.02);padding:16px;margin:0 -22px;border-radius:0}
+.notif-item:hover{background:rgba(255,255,255,.015);padding:16px;margin:0 -22px;border-radius:0}
+.notif-icon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.n-success{background:rgba(0,255,136,.1);color:var(--g)}
+.n-info{background:rgba(0,212,255,.1);color:var(--p)}
+.n-warning{background:rgba(255,184,77,.1);color:var(--warn)}
+.n-danger{background:rgba(255,77,109,.1);color:var(--danger)}
+.notif-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.notif-msg{font-size:13px;color:var(--m);line-height:1.5}
+.notif-time{font-size:11px;color:var(--m);margin-top:6px;display:flex;align-items:center;gap:5px}
+.unread-pill{width:8px;height:8px;background:var(--p);border-radius:50%;flex-shrink:0;margin-top:4px}
+.filter-tabs{display:flex;gap:8px;margin-bottom:20px}
+.filter-tab{padding:7px 16px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:500;color:var(--m);transition:all .3s;border:1px solid var(--b);background:transparent;font-family:'Space Grotesk',sans-serif}
+.filter-tab.active,.filter-tab:hover{background:var(--p);color:#0A0F1E;border-color:var(--p);font-weight:600}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon logo-icon-user"><i class="fas fa-university"></i></div>
+    <div><div class="brand-name">Kartik<span style="color:var(--p)">ATM</span></div></div>
+  </div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Main</div>
+    <a href="/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="/accounts" class="nav-item"><i class="fas fa-wallet"></i> My Accounts</a>
+    <a href="/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans & EMI</a>
+    <div class="nav-section">Banking</div>
+    <a href="/beneficiaries" class="nav-item"><i class="fas fa-users"></i> Beneficiaries</a>
+    <a href="/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <a href="/notifications" class="nav-item active"><i class="fas fa-bell"></i> Notifications
+      <span th:if="${unreadCount > 0}" class="notif-badge" th:text="${unreadCount}">0</span>
+    </a>
+    <div class="nav-section">Account</div>
+    <a href="/profile" class="nav-item"><i class="fas fa-user-cog"></i> Profile</a>
+    <a th:if="${user.role.name()=='ADMIN'}" href="/admin/dashboard" class="nav-item"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+    <a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-avatar" th:text="${user.fullName.substring(0,1)}">U</div>
+      <div><div style="font-size:13px;font-weight:600" th:text="${user.fullName}">User</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <div class="page-title"><i class="fas fa-bell" style="color:var(--p)"></i> Notifications</div>
+      <div class="page-subtitle" th:text="${unreadCount + ' unread • ' + notifications.size() + ' total'}">Alerts</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <form th:action="@{/notifications/mark-all-read}" method="post">
+        <button type="submit" class="btn btn-ghost" style="font-size:13px">
+          <i class="fas fa-check-double"></i> Mark All Read
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+
+  <!-- Stats bar -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">
+    <div class="stat-card" style="padding:14px">
+      <div class="stat-label">Total</div>
+      <div class="stat-value" th:text="${notifications.size()}">0</div>
+    </div>
+    <div class="stat-card" style="padding:14px">
+      <div class="stat-label">Unread</div>
+      <div class="stat-value" style="color:var(--p)" th:text="${unreadCount}">0</div>
+    </div>
+    <div class="stat-card" style="padding:14px">
+      <div class="stat-label">Success</div>
+      <div class="stat-value" style="color:var(--g)" th:text="${successNotifCount}">0</div>
+    </div>
+    <div class="stat-card" style="padding:14px">
+      <div class="stat-label">Warnings</div>
+      <div class="stat-value" style="color:var(--warn)" th:text="${warningNotifCount}">0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-bell"></i> All Notifications</div>
+      <span style="font-size:12px;color:var(--m)" th:text="${notifications.size()+' notifications'}">0</span>
+    </div>
+    <div class="card-body">
+      <div th:if="${#lists.isEmpty(notifications)}" class="no-data">
+        <i class="fas fa-bell-slash"></i>
+        <p>No notifications yet. They appear here when you make transactions, apply for loans, etc.</p>
+      </div>
+      <div th:each="n : ${notifications}" class="notif-item" th:classappend="${!n.read ? 'unread' : ''}">
+        <div class="notif-icon" th:classappend="${n.type.name()=='SUCCESS'?'n-success':n.type.name()=='WARNING'?'n-warning':n.type.name()=='DANGER'?'n-danger':'n-info'}">
+          <i th:class="${n.type.name()=='SUCCESS'?'fas fa-check-circle':n.type.name()=='WARNING'?'fas fa-exclamation-triangle':n.type.name()=='DANGER'?'fas fa-times-circle':'fas fa-info-circle'}"></i>
+        </div>
+        <div style="flex:1">
+          <div class="notif-title" th:text="${n.title}">Title</div>
+          <div class="notif-msg" th:text="${n.message}">Message</div>
+          <div class="notif-time">
+            <i class="fas fa-clock"></i>
+            <span th:text="${n.createdAt!=null?#temporals.format(n.createdAt,'dd MMM yyyy, HH:mm'):'N/A'}">Time</span>
+          </div>
+        </div>
+        <div th:if="${!n.read}" class="unread-pill"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

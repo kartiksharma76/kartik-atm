@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM - Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+.greeting-bar{background:linear-gradient(135deg,rgba(0,212,255,.07) 0%,rgba(0,255,136,.04) 100%);border:1px solid rgba(0,212,255,.15);border-radius:18px;padding:22px 26px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between}
+.greeting-text h2{font-size:24px;font-weight:700;margin-bottom:4px}
+.greeting-text p{font-size:13px;color:var(--m)}
+.greeting-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--p),var(--g));border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.balance-hero{background:linear-gradient(135deg,#0D2137,#0A1A2E);border:1px solid rgba(0,212,255,.2);border-radius:20px;padding:28px;margin-bottom:24px;position:relative;overflow:hidden}
+.balance-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(0,212,255,.08),transparent);border-radius:50%}
+.balance-hero::after{content:'';position:absolute;bottom:-30px;left:-20px;width:120px;height:120px;background:radial-gradient(circle,rgba(0,255,136,.05),transparent);border-radius:50%}
+.balance-label{font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.balance-amount{font-size:42px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--p);margin-bottom:4px}
+.balance-sub{font-size:13px;color:var(--m)}
+.balance-chips{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+.balance-chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 14px;font-size:12px}
+.balance-chip span{color:var(--p);font-weight:700;font-family:'JetBrains Mono',monospace}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.quick-btn{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:18px 12px;text-align:center;cursor:pointer;transition:all .3s;text-decoration:none;color:var(--t);display:block}
+.quick-btn:hover{border-color:var(--p);background:rgba(0,212,255,.06);transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.quick-btn-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 12px}
+.quick-btn-label{font-size:13px;font-weight:500}
+.quick-btn-sub{font-size:11px;color:var(--m);margin-top:3px}
+.two-col{display:grid;grid-template-columns:1fr 360px;gap:22px}
+.tx-item{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(26,47,74,.5)}
+.tx-item:last-child{border-bottom:none}
+.tx-left{display:flex;align-items:center;gap:12px}
+.tx-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.tx-desc{font-size:14px;font-weight:500}
+.tx-date{font-size:11px;color:var(--m);margin-top:2px}
+.tx-amt-pos{font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--g)}
+.tx-amt-neg{font-size:15px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--danger)}
+.acc-card-mini{background:linear-gradient(135deg,#0D2137,#0A1A2E);border:1px solid rgba(0,212,255,.15);border-radius:14px;padding:18px;margin-bottom:12px;transition:all .3s;cursor:pointer;text-decoration:none;display:block;color:var(--t)}
+.acc-card-mini:hover{border-color:var(--p);transform:translateY(-2px)}
+.acc-card-mini-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.acc-type{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--m)}
+.acc-bal{font-size:20px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--p)}
+.acc-num{font-size:11px;color:var(--m);font-family:'JetBrains Mono',monospace;margin-top:4px}
+.loan-mini{background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:10px}
+.loan-mini-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.loan-type{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--warn)}
+.loan-amount{font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--t)}
+.loan-emi{font-size:12px;color:var(--m)}
+.progress-bar{background:var(--b);border-radius:20px;height:5px;margin-top:8px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--g));border-radius:20px}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid rgba(26,47,74,.4)}
+.notif-item:last-child{border-bottom:none}
+.notif-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.notif-dot-success{background:var(--g)}
+.notif-dot-info{background:var(--p)}
+.notif-dot-warning{background:var(--warn)}
+.notif-dot-danger{background:var(--danger)}
+.badge-status-active{background:rgba(0,255,136,.12);color:var(--g);padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
+.badge-status-pending{background:rgba(255,184,77,.12);color:var(--warn);padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
+.badge-status-rejected{background:rgba(255,77,109,.12);color:var(--danger);padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
+.view-all{font-size:12px;color:var(--p);text-decoration:none;font-weight:500}
+.view-all:hover{text-decoration:underline}
+.card-header-link{display:flex;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon logo-icon-user"><i class="fas fa-university"></i></div>
+    <div><div class="brand-name">Kartik<span style="color:var(--p)">ATM</span></div><div style="font-size:11px;color:var(--m);font-family:'JetBrains Mono',monospace">Banking System</div></div>
+  </div>
+  <nav style="padding:12px 0;flex:1;overflow-y:auto">
+    <div class="nav-section">Main</div>
+    <a href="/dashboard" class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="/accounts" class="nav-item"><i class="fas fa-wallet"></i> My Accounts</a>
+    <a href="/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans & EMI</a>
+    <div class="nav-section">Banking</div>
+    <a href="/beneficiaries" class="nav-item"><i class="fas fa-users"></i> Beneficiaries</a>
+    <a href="/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <a href="/notifications" class="nav-item">
+      <i class="fas fa-bell"></i> Notifications
+      <span th:if="${unreadCount > 0}" class="notif-badge" th:text="${unreadCount}">0</span>
+    </a>
+    <div class="nav-section">Account</div>
+    <a href="/profile" class="nav-item"><i class="fas fa-user-cog"></i> Profile</a>
+    <a th:if="${user.role.name()=='ADMIN'}" href="/admin/dashboard" class="nav-item"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+    <a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-avatar" th:text="${user.fullName.substring(0,1)}">U</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;line-height:1.3" th:text="${user.fullName}">User</div>
+        <div style="font-size:11px;color:var(--m)" th:text="${'@'+user.username}">@user</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main-content">
+  <!-- Greeting Bar -->
+  <div class="greeting-bar">
+    <div class="greeting-text">
+      <h2>Namaste, <span style="color:var(--p)" th:text="${user.fullName.split(' ')[0]}">User</span> 👋</h2>
+      <p th:text="${'Last login: ' + (user.lastLogin != null ? #temporals.format(user.lastLogin,'dd MMM yyyy, HH:mm') : 'First login today')}">Welcome</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div th:if="${unreadCount > 0}" style="background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.25);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--danger)">
+        <i class="fas fa-bell"></i> <span th:text="${unreadCount}">0</span> new alerts
+      </div>
+      <div class="greeting-icon"><i class="fas fa-university"></i></div>
+    </div>
+  </div>
+
+  <!-- Total Balance Hero -->
+  <div class="balance-hero">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between">
+      <div>
+        <div class="balance-label"><i class="fas fa-circle" style="color:var(--g);font-size:8px"></i> Total Portfolio Balance</div>
+        <div class="balance-amount">₹<span th:text="${#numbers.formatDecimal(totalBalance,0,'COMMA',2,'POINT')}">0.00</span></div>
+        <div class="balance-sub" th:text="${'Across ' + accounts.size() + ' account(s)'}">Accounts</div>
+        <div class="balance-chips">
+          <div class="balance-chip">Accounts: <span th:text="${accounts.size()}">0</span></div>
+          <div class="balance-chip">Active Loans: <span th:text="${activeLoans}">0</span></div>
+          <div class="balance-chip">Transactions: <span th:text="${totalTx}">0</span></div>
+          <div class="balance-chip" th:if="${unreadCount > 0}">Alerts: <span style="color:var(--danger)" th:text="${unreadCount}">0</span></div>
+        </div>
+      </div>
+      <a href="/accounts" style="text-decoration:none">
+        <div style="background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);border-radius:12px;padding:10px 16px;font-size:13px;font-weight:600;color:var(--p);transition:all .3s">Manage →</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-grid">
+    <a href="/transactions#deposit" class="quick-btn">
+      <div class="quick-btn-icon ic-green"><i class="fas fa-arrow-down"></i></div>
+      <div class="quick-btn-label">Deposit</div>
+      <div class="quick-btn-sub">Add money</div>
+    </a>
+    <a href="/transactions#withdraw" class="quick-btn">
+      <div class="quick-btn-icon ic-red"><i class="fas fa-arrow-up"></i></div>
+      <div class="quick-btn-label">Withdraw</div>
+      <div class="quick-btn-sub">Get cash</div>
+    </a>
+    <a href="/transactions#transfer" class="quick-btn">
+      <div class="quick-btn-icon ic-blue"><i class="fas fa-paper-plane"></i></div>
+      <div class="quick-btn-label">Transfer</div>
+      <div class="quick-btn-sub">Send money</div>
+    </a>
+    <a href="/loans" class="quick-btn">
+      <div class="quick-btn-icon ic-warn"><i class="fas fa-hand-holding-usd"></i></div>
+      <div class="quick-btn-label">Apply Loan</div>
+      <div class="quick-btn-sub">6 loan types</div>
+    </a>
+  </div>
+
+  <!-- Two column layout -->
+  <div class="two-col">
+    <!-- Left: Transactions + Notifications -->
+    <div>
+      <!-- Recent Transactions -->
+      <div class="card" style="margin-bottom:22px">
+        <div class="card-header card-header-link">
+          <div class="card-title"><i class="fas fa-history"></i> Recent Transactions</div>
+          <a href="/transactions" class="view-all">View All →</a>
+        </div>
+        <div class="card-body">
+          <div th:if="${#lists.isEmpty(recentTransactions)}" class="no-data"><i class="fas fa-inbox"></i><p>No transactions yet. <a href="/transactions#deposit" style="color:var(--p)">Make your first deposit!</a></p></div>
+          <div th:each="tx : ${recentTransactions}" class="tx-item">
+            <div class="tx-left">
+              <div class="tx-icon" th:classappend="${tx.type.name()=='DEPOSIT'?'ic-green':tx.type.name()=='WITHDRAWAL'?'ic-red':tx.type.name()=='TRANSFER'?'ic-blue':'ic-warn'}">
+                <i th:class="${tx.type.name()=='DEPOSIT'?'fas fa-arrow-down':tx.type.name()=='WITHDRAWAL'?'fas fa-arrow-up':tx.type.name()=='TRANSFER'?'fas fa-paper-plane':'fas fa-credit-card'}"></i>
+              </div>
+              <div>
+                <div class="tx-desc" th:text="${tx.description}">Desc</div>
+                <div class="tx-date" th:text="${tx.createdAt!=null?#temporals.format(tx.createdAt,'dd MMM yyyy, HH:mm'):'' }">Date</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div th:classappend="${tx.type.name()=='DEPOSIT'?'tx-amt-pos':'tx-amt-neg'}">
+                <span th:text="${tx.type.name()=='DEPOSIT'?'+':'-'}"></span>₹<span th:text="${#numbers.formatDecimal(tx.amount,0,'COMMA',2,'POINT')}">0</span>
+              </div>
+              <div style="font-size:10px;color:var(--m);margin-top:2px" th:text="${tx.transactionId.substring(0,12)}">TXN</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications Preview -->
+      <div class="card" th:if="${!#lists.isEmpty(notifications)}">
+        <div class="card-header card-header-link">
+          <div class="card-title"><i class="fas fa-bell"></i> Recent Alerts</div>
+          <a href="/notifications" class="view-all">View All →</a>
+        </div>
+        <div class="card-body">
+          <div th:each="n : ${notifications}" class="notif-item">
+            <div class="notif-dot" th:classappend="${n.type.name()=='SUCCESS'?'notif-dot-success':n.type.name()=='WARNING'?'notif-dot-warning':n.type.name()=='DANGER'?'notif-dot-danger':'notif-dot-info'}"></div>
+            <div>
+              <div style="font-size:13px;font-weight:500" th:text="${n.title}">Title</div>
+              <div style="font-size:12px;color:var(--m);margin-top:2px" th:text="${n.message}">Message</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Accounts + Loans -->
+    <div>
+      <!-- My Accounts -->
+      <div class="card" style="margin-bottom:22px">
+        <div class="card-header card-header-link">
+          <div class="card-title"><i class="fas fa-wallet"></i> My Accounts</div>
+          <a href="/accounts" class="view-all">Manage →</a>
+        </div>
+        <div class="card-body">
+          <div th:if="${#lists.isEmpty(accounts)}" class="no-data">
+            <i class="fas fa-wallet"></i><p><a href="/accounts" style="color:var(--p)">Open your first account</a></p>
+          </div>
+          <a th:each="acc : ${accounts}" th:href="@{/transactions(accountId=${acc.id})}" class="acc-card-mini">
+            <div class="acc-card-mini-top">
+              <span class="acc-type" th:text="${acc.accountType}">TYPE</span>
+              <span th:if="${acc.status.name()=='ACTIVE'}" class="badge-status-active">Active</span>
+              <span th:if="${acc.status.name()=='FROZEN'}" style="background:rgba(0,212,255,.12);color:var(--p);padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase">Frozen</span>
+            </div>
+            <div class="acc-bal">₹<span th:text="${#numbers.formatDecimal(acc.balance,0,'COMMA',2,'POINT')}">0</span></div>
+            <div class="acc-num" th:text="${acc.accountNumber}">KATM...</div>
+          </a>
+          <a href="/accounts" style="display:block;text-align:center;margin-top:12px;padding:10px;background:rgba(0,212,255,.06);border:1px dashed rgba(0,212,255,.25);border-radius:10px;font-size:13px;color:var(--p);text-decoration:none;transition:all .3s">
+            <i class="fas fa-plus"></i> Open New Account
+          </a>
+        </div>
+      </div>
+
+      <!-- Active Loans -->
+      <div class="card">
+        <div class="card-header card-header-link">
+          <div class="card-title"><i class="fas fa-hand-holding-usd"></i> My Loans</div>
+          <a href="/loans" class="view-all">Apply →</a>
+        </div>
+        <div class="card-body">
+          <div th:if="${#lists.isEmpty(loans)}" class="no-data">
+            <i class="fas fa-hand-holding-usd"></i>
+            <p><a href="/loans" style="color:var(--p)">Apply for a loan</a></p>
+          </div>
+          <div th:each="loan : ${loans}" class="loan-mini">
+            <div class="loan-mini-top">
+              <div>
+                <div class="loan-type" th:text="${loan.loanType}">TYPE</div>
+                <div class="loan-amount">₹<span th:text="${#numbers.formatDecimal(loan.principalAmount,0,'COMMA',0,'POINT')}">0</span></div>
+              </div>
+              <span th:switch="${loan.status.name()}">
+                <span th:case="'ACTIVE'" class="badge-status-active" th:text="${loan.status}">A</span>
+                <span th:case="'PENDING'" class="badge-status-pending" th:text="${loan.status}">P</span>
+                <span th:case="*" class="badge-status-rejected" th:text="${loan.status}">S</span>
+              </span>
+            </div>
+            <div class="loan-emi">EMI: ₹<span th:text="${#numbers.formatDecimal(loan.emiAmount,0,'COMMA',2,'POINT')}">0</span>/month • <span th:text="${loan.interestRate}">0</span>% p.a.</div>
+            <div class="progress-bar" th:if="${loan.status.name()=='ACTIVE'}">
+              <div class="progress-fill" style="width:30%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

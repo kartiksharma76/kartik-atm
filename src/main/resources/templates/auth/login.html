@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KartikATM - Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--p:#00D4FF;--s:#0A0F1E;--g:#00FF88;--c:#0D1B2A;--b:#1a2f4a;--t:#E8F4FD;--m:#6B8CAE}
+body{font-family:'Space Grotesk',sans-serif;background:var(--s);color:var(--t);min-height:100vh;display:flex;overflow:hidden}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(0,212,255,.08),transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(255,107,53,.06),transparent 50%)}
+.grid{position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.03) 1px,transparent 1px);background-size:60px 60px}
+.left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px;position:relative;z-index:1}
+.right{width:460px;display:flex;align-items:center;justify-content:center;padding:40px;z-index:1}
+.logo{display:flex;align-items:center;gap:16px;margin-bottom:30px}
+.logo-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--p),var(--g));border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 30px rgba(0,212,255,.3)}50%{box-shadow:0 0 50px rgba(0,212,255,.5)}}
+.brand-name{font-size:28px;font-weight:700}.brand-name span{color:var(--p)}
+.tagline{color:var(--m);font-size:14px;font-family:'JetBrains Mono',monospace}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0}
+.stat{background:rgba(13,27,42,.8);border:1px solid var(--b);border-radius:14px;padding:18px;text-align:center}
+.stat-n{font-size:24px;font-weight:700;color:var(--p);font-family:'JetBrains Mono',monospace}
+.stat-l{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.feat{color:var(--m);font-size:14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.feat i{color:var(--g);width:18px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:24px;padding:40px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.card h2{font-size:26px;font-weight:700;text-align:center;margin-bottom:6px}
+.card p{color:var(--m);text-align:center;font-size:14px;margin-bottom:24px}
+.demo{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2);border-radius:10px;padding:12px;margin-bottom:20px;font-size:13px;color:var(--m)}
+.demo strong{color:var(--g)}
+.alert{padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:14px;display:flex;align-items:center;gap:8px}
+.err{background:rgba(255,59,59,.1);border:1px solid rgba(255,59,59,.3);color:#FF6B6B}
+.suc{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);color:var(--g)}
+.fg{margin-bottom:18px;position:relative}
+label{display:block;font-size:12px;font-weight:500;color:var(--m);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+input[type=text],input[type=password],input[type=email]{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--b);border-radius:12px;padding:13px 16px 13px 44px;color:var(--t);font-size:15px;font-family:'Space Grotesk',sans-serif;transition:all .3s}
+input:focus{outline:none;border-color:var(--p);background:rgba(0,212,255,.05);box-shadow:0 0 0 3px rgba(0,212,255,.1)}
+.ic{position:absolute;left:16px;bottom:14px;color:var(--m);font-size:14px;pointer-events:none}
+.row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:14px}
+.ck{display:flex;align-items:center;gap:8px;color:var(--m);cursor:pointer}
+.ck input{accent-color:var(--p)}
+.fk{color:var(--p);text-decoration:none}
+.btn{width:100%;background:linear-gradient(135deg,var(--p),#0099CC);color:#0A0F1E;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:700;cursor:pointer;transition:all .3s;font-family:'Space Grotesk',sans-serif;letter-spacing:.5px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,212,255,.3)}
+.div{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--m);font-size:13px}
+.div::before,.div::after{content:'';flex:1;height:1px;background:var(--b)}
+.rl{text-align:center;font-size:14px;color:var(--m)}
+.rl a{color:var(--p);text-decoration:none;font-weight:600}
+@media(max-width:900px){.left{display:none}.right{width:100%;padding:20px}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<div class="left">
+  <div class="logo">
+    <div class="logo-icon"><i class="fas fa-university"></i></div>
+    <div><div class="brand-name">Kartik<span>ATM</span></div><div class="tagline">// Banking Management System</div></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n">99.9%</div><div class="stat-l">Uptime</div></div>
+    <div class="stat"><div class="stat-n">256-bit</div><div class="stat-l">Encryption</div></div>
+    <div class="stat"><div class="stat-n">24/7</div><div class="stat-l">Support</div></div>
+  </div>
+  <div class="feat"><i class="fas fa-shield-alt"></i> Bank-grade security with 2FA authentication</div>
+  <div class="feat"><i class="fas fa-bolt"></i> Instant fund transfers via NEFT/RTGS/IMPS</div>
+  <div class="feat"><i class="fas fa-chart-line"></i> Real-time balance &amp; transaction tracking</div>
+  <div class="feat"><i class="fas fa-credit-card"></i> Virtual ATM card management</div>
+  <div class="feat"><i class="fas fa-hand-holding-usd"></i> Easy loan applications &amp; EMI tracking</div>
+  <div class="feat"><i class="fas fa-mobile-alt"></i> Multi-platform secure access</div>
+</div>
+<div class="right">
+  <div class="card">
+    <h2>Welcome Back 👋</h2>
+    <p>Sign in to your KartikATM account</p>
+    <div class="demo"><strong><i class="fas fa-info-circle"></i> Demo Credentials</strong><br/>
+    User: <strong>demo / demo123</strong> &nbsp;|&nbsp; Admin: <strong>admin / admin123</strong></div>
+    <div th:if="${error}" class="alert err"><i class="fas fa-exclamation-circle"></i><span th:text="${error}"></span></div>
+    <div th:if="${message}" class="alert suc"><i class="fas fa-check-circle"></i><span th:text="${message}"></span></div>
+    <form th:action="@{/login}" method="post">
+      <div class="fg"><label>Username</label><i class="fas fa-user ic"></i><input type="text" name="username" placeholder="Enter username" required autofocus/></div>
+      <div class="fg"><label>Password</label><i class="fas fa-lock ic"></i><input type="password" name="password" placeholder="Enter password" required/></div>
+      <div class="row">
+        <label class="ck"><input type="checkbox" name="remember-me"/> Remember me</label>
+        <a href="#" class="fk">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn"><i class="fas fa-sign-in-alt"></i> &nbsp;Secure Login</button>
+      <div class="div">or</div>
+      <div class="rl">No account? <a th:href="@{/register}">Create Account</a></div>
+    </form>
+  </div>
+</div>
+</body></html>

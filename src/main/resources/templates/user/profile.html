@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM - My Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+.profile-hero{background:linear-gradient(135deg,#0D2137,#0A1A2E);border:1px solid rgba(0,212,255,.2);border-radius:20px;padding:28px;text-align:center;position:relative;overflow:hidden;margin-bottom:0}
+.profile-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(0,212,255,.08),transparent);border-radius:50%}
+.p-avatar{width:86px;height:86px;background:linear-gradient(135deg,var(--p),var(--g));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;margin:0 auto 14px;border:3px solid rgba(0,212,255,.3);position:relative;z-index:1}
+.p-name{font-size:20px;font-weight:700;margin-bottom:4px}
+.p-user{font-size:13px;color:var(--m);margin-bottom:10px}
+.p-role{display:inline-block;background:rgba(0,212,255,.1);color:var(--p);border:1px solid rgba(0,212,255,.2);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase}
+.p-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:18px;padding-top:18px;border-top:1px solid rgba(26,47,74,.8)}
+.p-stat-val{font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--p)}
+.p-stat-lbl{font-size:11px;color:var(--m);margin-top:2px}
+.info-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(26,47,74,.6)}
+.info-row:last-child{border-bottom:none}
+.info-lbl{font-size:12px;color:var(--m);font-weight:500;display:flex;align-items:center;gap:6px}
+.info-val{font-size:13px;font-weight:500}
+.info-val.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.status-active{background:rgba(0,255,136,.12);color:var(--g);padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.status-blocked{background:rgba(255,77,109,.12);color:var(--danger);padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.tab-nav{display:flex;gap:8px;margin-bottom:20px;background:var(--c);border:1px solid var(--b);border-radius:12px;padding:5px}
+.tab-btn{flex:1;padding:9px 12px;text-align:center;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:var(--m);transition:all .3s;border:none;background:transparent;font-family:'Space Grotesk',sans-serif}
+.tab-btn.active{background:linear-gradient(135deg,var(--p),#0099CC);color:#0A0F1E;font-weight:600}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.acc-mini{background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.acc-mini-left .type{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--m)}
+.acc-mini-left .num{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--t);margin-top:3px}
+.acc-mini-right .bal{font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--p)}
+.acc-mini-right .status{font-size:10px;text-align:right;margin-top:3px}
+.loan-mini{background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:10px}
+.loan-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.loan-type-name{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--warn)}
+.loan-detail{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px}
+.loan-detail-item .lbl{color:var(--m);font-size:10px;text-transform:uppercase}
+.loan-detail-item .val{font-weight:600;font-family:'JetBrains Mono',monospace}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon logo-icon-user"><i class="fas fa-university"></i></div>
+    <div><div class="brand-name">Kartik<span style="color:var(--p)">ATM</span></div></div>
+  </div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Main</div>
+    <a href="/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="/accounts" class="nav-item"><i class="fas fa-wallet"></i> My Accounts</a>
+    <a href="/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans & EMI</a>
+    <div class="nav-section">Banking</div>
+    <a href="/beneficiaries" class="nav-item"><i class="fas fa-users"></i> Beneficiaries</a>
+    <a href="/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i> Notifications<span th:if="${unreadCount > 0}" class="notif-badge" th:text="${unreadCount}">0</span></a>
+    <div class="nav-section">Account</div>
+    <a href="/profile" class="nav-item active"><i class="fas fa-user-cog"></i> Profile</a>
+    <a th:if="${user.role.name()=='ADMIN'}" href="/admin/dashboard" class="nav-item"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+    <a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer"><div class="user-mini"><div class="user-avatar" th:text="${user.fullName.substring(0,1)}">U</div><div><div style="font-size:13px;font-weight:600" th:text="${user.fullName}">User</div></div></div></div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div><div class="page-title"><i class="fas fa-user-cog" style="color:var(--p)"></i> My Profile</div>
+    <div class="page-subtitle">Manage your personal information and security settings</div></div>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+  <div th:if="${error}" class="alert alert-error"><i class="fas fa-times-circle"></i><span th:text="${error}"></span></div>
+
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:22px">
+    <!-- Left: Profile Card -->
+    <div>
+      <!-- Profile Hero -->
+      <div class="card" style="margin-bottom:18px">
+        <div class="profile-hero">
+          <div class="p-avatar" th:text="${user.fullName.substring(0,1)}">U</div>
+          <div class="p-name" th:text="${user.fullName}">Full Name</div>
+          <div class="p-user">@<span th:text="${user.username}">username</span> &nbsp;•&nbsp; <span th:text="${user.email}">email</span></div>
+          <div class="p-role" th:text="${user.role}">USER</div>
+          <div class="p-stats">
+            <div><div class="p-stat-val" th:text="${accounts.size()}">0</div><div class="p-stat-lbl">Accounts</div></div>
+            <div><div class="p-stat-val" th:text="${loans.size()}">0</div><div class="p-stat-lbl">Loans</div></div>
+            <div><div class="p-stat-val" th:text="${user.createdAt!=null?#temporals.format(user.createdAt,'MMM yy'):'—'}">-</div><div class="p-stat-lbl">Member Since</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KYC Details -->
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-id-card"></i> KYC & Account Info</div></div>
+        <div class="card-body">
+          <div class="info-row"><span class="info-lbl"><i class="fas fa-phone"></i> Mobile</span><span class="info-val" th:text="${user.phone?:'Not set'}">Phone</span></div>
+          <div class="info-row"><span class="info-lbl"><i class="fas fa-id-card"></i> PAN</span><span class="info-val mono" th:text="${user.panNumber?:'Not set'}">PAN</span></div>
+          <div class="info-row"><span class="info-lbl"><i class="fas fa-fingerprint"></i> Aadhaar</span><span class="info-val mono" th:text="${user.aadhaarNumber?:'Not set'}">Aadhaar</span></div>
+          <div class="info-row"><span class="info-lbl"><i class="fas fa-circle-check"></i> Status</span>
+            <span th:if="${user.status.name()=='ACTIVE'}" class="status-active">Active</span>
+            <span th:if="${user.status.name()=='BLOCKED'}" class="status-blocked">Blocked</span>
+          </div>
+          <div class="info-row"><span class="info-lbl"><i class="fas fa-calendar"></i> Joined</span><span class="info-val" th:text="${user.createdAt!=null?#temporals.format(user.createdAt,'dd MMM yyyy'):'N/A'}">Date</span></div>
+          <div class="info-row"><span class="info-lbl"><i class="fas fa-clock"></i> Last Login</span><span class="info-val" style="font-size:12px" th:text="${user.lastLogin!=null?#temporals.format(user.lastLogin,'dd MMM, HH:mm'):'Never'}">Time</span></div>
+          <div class="info-row"><span class="info-lbl"><i class="fas fa-map-marker-alt"></i> Address</span><span class="info-val" style="font-size:12px;text-align:right;max-width:150px" th:text="${user.address?:'Not set'}">Address</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Edit Forms -->
+    <div>
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('personal',this)"><i class="fas fa-user"></i> Personal Info</button>
+        <button class="tab-btn" onclick="switchTab('security',this)"><i class="fas fa-lock"></i> Change Password</button>
+        <button class="tab-btn" onclick="switchTab('myaccounts',this)"><i class="fas fa-wallet"></i> My Accounts</button>
+        <button class="tab-btn" onclick="switchTab('myloans',this)"><i class="fas fa-hand-holding-usd"></i> My Loans</button>
+      </div>
+
+      <!-- Personal Info Tab -->
+      <div id="tab-personal" class="tab-pane active card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-edit"></i> Edit Personal Information</div></div>
+        <div class="card-body">
+          <form th:action="@{/profile/update}" method="post">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <div class="input-group"><i class="fas fa-user input-icon"></i>
+                  <input type="text" name="fullName" class="form-control form-control-icon" th:value="${user.fullName}" required/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mobile Number</label>
+                <div class="input-group"><i class="fas fa-phone input-icon"></i>
+                  <input type="tel" name="phone" class="form-control form-control-icon" th:value="${user.phone}" placeholder="10-digit mobile"/>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <div class="input-group"><i class="fas fa-map-marker-alt input-icon"></i>
+                <input type="text" name="address" class="form-control form-control-icon" th:value="${user.address}" placeholder="Your full address"/>
+              </div>
+            </div>
+            <div style="background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);border-radius:12px;padding:14px;margin-bottom:18px">
+              <div style="font-size:11px;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px"><i class="fas fa-lock"></i> Read-only Fields</div>
+              <div class="grid-2">
+                <div class="form-group" style="margin-bottom:0">
+                  <label class="form-label">Username (cannot change)</label>
+                  <input type="text" class="form-control" th:value="${user.username}" disabled/>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                  <label class="form-label">Email (cannot change)</label>
+                  <input type="email" class="form-control" th:value="${user.email}" disabled/>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Change Password Tab -->
+      <div id="tab-security" class="tab-pane card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-lock"></i> Change Password</div></div>
+        <div class="card-body">
+          <form th:action="@{/profile/change-password}" method="post">
+            <div class="form-group">
+              <label class="form-label">Current Password *</label>
+              <div class="input-group">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" id="oldPwd" name="oldPassword" class="form-control form-control-icon" placeholder="Enter current password" required/>
+                <button type="button" class="toggle-password" data-target="#oldPwd" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--m);cursor:pointer;font-size:14px"><i class="fas fa-eye"></i></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">New Password *</label>
+              <div class="input-group">
+                <i class="fas fa-key input-icon"></i>
+                <input type="password" id="newPwd" name="newPassword" class="form-control form-control-icon" placeholder="Min 6 characters" required minlength="6"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm New Password *</label>
+              <div class="input-group">
+                <i class="fas fa-key input-icon"></i>
+                <input type="password" id="confPwd" name="confirmPassword" class="form-control form-control-icon" placeholder="Repeat new password" required/>
+              </div>
+            </div>
+            <div style="background:rgba(255,184,77,.07);border:1px solid rgba(255,184,77,.2);border-radius:10px;padding:12px 14px;margin-bottom:18px;font-size:13px;color:var(--warn)">
+              <i class="fas fa-info-circle"></i> Password must be at least 6 characters. Use a mix of letters, numbers and symbols.
+            </div>
+            <button type="submit" class="btn btn-warn" onclick="return checkPwd()"><i class="fas fa-key"></i> Update Password</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- My Accounts Tab -->
+      <div id="tab-myaccounts" class="tab-pane card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-wallet"></i> My Bank Accounts</div><a href="/accounts" class="view-all" style="font-size:12px;color:var(--p);text-decoration:none">Open New →</a></div>
+        <div class="card-body">
+          <div th:if="${#lists.isEmpty(accounts)}" class="no-data"><i class="fas fa-wallet"></i><p>No accounts yet</p></div>
+          <div th:each="acc : ${accounts}" class="acc-mini">
+            <div class="acc-mini-left">
+              <div class="type" th:text="${acc.accountType}">TYPE</div>
+              <div class="num" th:text="${acc.accountNumber}">KATM...</div>
+              <div style="font-size:11px;color:var(--m);margin-top:4px" th:text="${'IFSC: ' + acc.ifscCode}">IFSC</div>
+            </div>
+            <div class="acc-mini-right">
+              <div class="bal">₹<span th:text="${#numbers.formatDecimal(acc.balance,0,'COMMA',2,'POINT')}">0</span></div>
+              <div class="status" style="color:var(--g);font-size:10px;font-weight:600;text-transform:uppercase" th:text="${acc.status}">ACTIVE</div>
+              <div style="font-size:10px;color:var(--m);margin-top:2px" th:text="${'Opened: ' + (acc.openedAt != null ? #temporals.format(acc.openedAt,'dd MMM yyyy') : 'N/A')}">Date</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Loans Tab -->
+      <div id="tab-myloans" class="tab-pane card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-hand-holding-usd"></i> My Loan Applications</div><a href="/loans" class="view-all" style="font-size:12px;color:var(--p);text-decoration:none">Apply Loan →</a></div>
+        <div class="card-body">
+          <div th:if="${#lists.isEmpty(loans)}" class="no-data"><i class="fas fa-hand-holding-usd"></i><p>No loan applications yet</p></div>
+          <div th:each="loan : ${loans}" class="loan-mini">
+            <div class="loan-header">
+              <div>
+                <div style="font-size:11px;color:var(--m);font-family:'JetBrains Mono',monospace;margin-bottom:3px" th:text="${loan.loanNumber}">LOAN#</div>
+                <div class="loan-type-name" th:text="${loan.loanType + ' LOAN'}">TYPE</div>
+              </div>
+              <span style="padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase"
+                th:classappend="${loan.status.name()=='ACTIVE'?'badge-green':loan.status.name()=='PENDING'?'badge-warn':loan.status.name()=='APPROVED'?'badge-blue':'badge-red'}"
+                th:class="'badge ' + (loan.status.name()=='ACTIVE'?'badge-green':loan.status.name()=='PENDING'?'badge-warn':loan.status.name()=='APPROVED'?'badge-blue':'badge-red')"
+                th:text="${loan.status}">STATUS</span>
+            </div>
+            <div class="loan-detail">
+              <div class="loan-detail-item"><div class="lbl">Principal</div><div class="val">₹<span th:text="${#numbers.formatDecimal(loan.principalAmount,0,'COMMA',0,'POINT')}">0</span></div></div>
+              <div class="loan-detail-item"><div class="lbl">EMI / Month</div><div class="val">₹<span th:text="${#numbers.formatDecimal(loan.emiAmount,0,'COMMA',2,'POINT')}">0</span></div></div>
+              <div class="loan-detail-item"><div class="lbl">Rate</div><div class="val" style="color:var(--g)" th:text="${loan.interestRate + '%'}">0%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script th:src="@{/js/main.js}"></script>
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+function checkPwd() {
+  const np = document.getElementById('newPwd').value;
+  const cp = document.getElementById('confPwd').value;
+  if (np !== cp) { alert('New passwords do not match!'); return false; }
+  if (np.length < 6) { alert('Password must be at least 6 characters!'); return false; }
+  return true;
+}
+// Toggle password buttons
+document.querySelectorAll('.toggle-password').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const input = document.querySelector(this.dataset.target);
+    if (input) {
+      input.type = input.type === 'password' ? 'text' : 'password';
+      this.querySelector('i').className = input.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM - Error</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--p:#00D4FF;--s:#0A0F1E;--g:#00FF88;--t:#E8F4FD;--m:#6B8CAE;--danger:#FF4D6D}
+body{font-family:'Space Grotesk',sans-serif;background:var(--s);color:var(--t);min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.bg{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(0,212,255,.05),transparent 60%),radial-gradient(ellipse at 70% 30%,rgba(255,77,109,.04),transparent 60%)}
+.container{position:relative;z-index:1;max-width:480px}
+.error-code{font-size:110px;font-weight:700;font-family:'JetBrains Mono',monospace;background:linear-gradient(135deg,var(--p),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:20px}
+.error-title{font-size:24px;font-weight:700;margin-bottom:10px}
+.error-msg{font-size:15px;color:var(--m);margin-bottom:32px;line-height:1.6}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--p),#0099CC);color:#0A0F1E;text-decoration:none;border-radius:12px;padding:13px 26px;font-size:15px;font-weight:700;transition:all .3s;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,212,255,.35)}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--t);border:1px solid rgba(255,255,255,.1);margin-left:10px}
+.btn-ghost:hover{background:rgba(255,255,255,.1);box-shadow:none}
+.icon-wrap{width:80px;height:80px;background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 24px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="container">
+  <div class="icon-wrap"><i class="fas fa-exclamation-triangle" style="color:var(--danger)"></i></div>
+  <div class="error-code" th:text="${status?:500}">500</div>
+  <div class="error-title" th:text="${error?:'Something went wrong'}">Error</div>
+  <div class="error-msg" th:text="${message?:'An unexpected error occurred. Please try again or go back to the dashboard.'}">Error details</div>
+  <div>
+    <a href="/dashboard" class="btn"><i class="fas fa-home"></i> Go to Dashboard</a>
+    <a href="javascript:history.back()" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Go Back</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM - Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+:root{--s:#050D1A;--c:#0A1628;--b:#142233}
+body{background:var(--s)}
+.sidebar{background:var(--c);border-right-color:var(--b)}
+.nav-item.active,.nav-item:hover{border-left-color:#FF6B35}
+.nav-item.active{color:#FF6B35;background:rgba(255,107,53,.07)}
+.card{background:var(--c);border-color:var(--b)}
+.stat-card{background:var(--c);border-color:var(--b)}
+.card-title i{color:#FF6B35}
+.data-table td{border-bottom-color:rgba(20,34,51,.8)}
+.quick-link{display:flex;align-items:center;gap:12px;padding:13px 16px;background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:12px;margin-bottom:10px;text-decoration:none;color:var(--t);transition:all .3s}
+.quick-link:hover{border-color:rgba(255,107,53,.3);background:rgba(255,107,53,.04)}
+.quick-link-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.live-dot{width:8px;height:8px;background:var(--g);border-radius:50%;animation:blink 1.5s infinite;display:inline-block;margin-right:6px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.fin-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:22px}
+.fin-card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:18px}
+.fin-label{font-size:11px;color:var(--m);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.fin-val{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.pending-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(20,34,51,.8);font-size:13px}
+.pending-row:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon logo-icon-admin"><i class="fas fa-shield-alt"></i></div>
+    <div><div class="brand-name">Kartik<span style="color:#FF6B35">ATM</span></div><div style="font-size:10px;background:rgba(255,107,53,.15);color:#FF6B35;border:1px solid rgba(255,107,53,.3);padding:2px 7px;border-radius:20px;font-weight:700;margin-top:3px;display:inline-block">ADMIN</div></div>
+  </div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Overview</div>
+    <a href="/admin/dashboard" class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</a>
+    <div class="nav-section">Management</div>
+    <a href="/admin/users" class="nav-item"><i class="fas fa-users"></i> Users</a>
+    <a href="/admin/accounts" class="nav-item"><i class="fas fa-wallet"></i> Accounts</a>
+    <a href="/admin/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/admin/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans</a>
+    <a href="/admin/support" class="nav-item"><i class="fas fa-headset"></i> Support<span th:if="${openTickets>0}" class="notif-badge" th:text="${openTickets}">0</span></a>
+    <div class="nav-section">System</div>
+    <a href="/dashboard" class="nav-item"><i class="fas fa-user"></i> User View</a>
+    <a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer"><div class="user-mini"><div class="user-avatar user-avatar-admin"><i class="fas fa-shield-alt" style="font-size:13px"></i></div><div><div style="font-size:13px;font-weight:600">Admin Panel</div><div style="font-size:11px;color:var(--m)">Super Admin</div></div></div></div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <div class="page-title"><i class="fas fa-shield-alt" style="color:#FF6B35"></i> Admin Dashboard</div>
+      <div class="page-subtitle"><span class="live-dot"></span>System Online — All services running</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <a href="/admin/loans" th:if="${pendingLoans>0}" class="btn btn-warn" style="font-size:13px"><i class="fas fa-exclamation-triangle"></i> <span th:text="${pendingLoans}">0</span> Loans Pending</a>
+      <a href="/admin/support" th:if="${openTickets>0}" class="btn btn-ghost" style="font-size:13px"><i class="fas fa-headset"></i> <span th:text="${openTickets}">0</span> Tickets Open</a>
+    </div>
+  </div>
+
+  <!-- Key Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-icon ic-blue"><i class="fas fa-users"></i></div>
+      <div class="stat-label">Total Users</div>
+      <div class="stat-value" th:text="${totalUsers}">0</div>
+      <div class="stat-sub" style="color:var(--g)">Active: <span th:text="${activeUsers}">0</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon ic-green"><i class="fas fa-wallet"></i></div>
+      <div class="stat-label">Total Accounts</div>
+      <div class="stat-value" th:text="${totalAccounts}">0</div>
+      <div class="stat-sub">All account types</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon ic-orange"><i class="fas fa-exchange-alt"></i></div>
+      <div class="stat-label">Transactions</div>
+      <div class="stat-value" th:text="${totalTransactions}">0</div>
+      <div class="stat-sub">Today: <span style="color:var(--warn)" th:text="${todayTransactions}">0</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon ic-warn"><i class="fas fa-hand-holding-usd"></i></div>
+      <div class="stat-label">Pending Loans</div>
+      <div class="stat-value" th:text="${pendingLoans}">0</div>
+      <div class="stat-sub">Awaiting approval</div>
+    </div>
+  </div>
+
+  <!-- Financial Overview -->
+  <div class="fin-grid">
+    <div class="fin-card">
+      <div class="fin-label"><i class="fas fa-arrow-down" style="color:var(--g)"></i>Total Deposits (AUM)</div>
+      <div class="fin-val" style="color:var(--g)">₹<span th:text="${#numbers.formatDecimal(totalDeposits,0,'COMMA',0,'POINT')}">0</span></div>
+    </div>
+    <div class="fin-card">
+      <div class="fin-label"><i class="fas fa-arrow-up" style="color:var(--danger)"></i>Total Withdrawn</div>
+      <div class="fin-val" style="color:var(--danger)">₹<span th:text="${#numbers.formatDecimal(totalWithdrawn,0,'COMMA',0,'POINT')}">0</span></div>
+    </div>
+    <div class="fin-card">
+      <div class="fin-label"><i class="fas fa-balance-scale" style="color:var(--p)"></i>Net Bank Balance</div>
+      <div class="fin-val" style="color:var(--p)">₹<span th:text="${#numbers.formatDecimal(totalDeposited.subtract(totalWithdrawn),0,'COMMA',0,'POINT')}">0</span></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:22px">
+    <!-- Recent Transactions -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-history" style="color:#FF6B35"></i> Recent Transactions</div>
+          <a href="/admin/transactions" style="font-size:12px;color:var(--p);text-decoration:none">View All →</a>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>TxnID</th><th>Type</th><th>Amount</th><th>Account</th><th>Channel</th><th>Date</th></tr></thead>
+            <tbody>
+              <tr th:if="${#lists.isEmpty(recentTransactions)}"><td colspan="6" class="no-data"><i class="fas fa-inbox"></i><p>No transactions yet</p></td></tr>
+              <tr th:each="tx : ${recentTransactions}">
+                <td class="mono" style="font-size:11px" th:text="${tx.transactionId.substring(0,12)}">TXN</td>
+                <td><span class="badge" th:classappend="${tx.type.name()=='DEPOSIT'?'badge-green':tx.type.name()=='WITHDRAWAL'?'badge-red':tx.type.name()=='TRANSFER'?'badge-blue':'badge-warn'}" th:text="${tx.type}">TYPE</span></td>
+                <td class="mono" style="font-weight:700" th:classappend="${tx.type.name()=='DEPOSIT'?'' : ''}" th:style="${tx.type.name()=='DEPOSIT' ? 'color:var(--g)' : 'color:var(--danger)'}">₹<span th:text="${#numbers.formatDecimal(tx.amount,0,'COMMA',2,'POINT')}">0</span></td>
+                <td class="mono" style="font-size:11px;color:var(--m)" th:text="${tx.account?.accountNumber?.substring(0,10)+'...'}">ACC</td>
+                <td style="font-size:12px;color:var(--m)" th:text="${tx.channel}">NET</td>
+                <td style="font-size:11px;color:var(--m)" th:text="${tx.createdAt!=null?#temporals.format(tx.createdAt,'dd MMM, HH:mm'):'N/A'}">Date</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div>
+      <!-- Quick Actions -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><div class="card-title"><i class="fas fa-bolt" style="color:#FF6B35"></i> Quick Actions</div></div>
+        <div class="card-body" style="padding:16px">
+          <a href="/admin/users" class="quick-link"><div class="quick-link-icon ic-blue"><i class="fas fa-users"></i></div><div><div style="font-size:13px;font-weight:500">Manage Users</div><div style="font-size:11px;color:var(--m)" th:text="${totalUsers+' total users'}">Users</div></div></a>
+          <a href="/admin/loans" class="quick-link"><div class="quick-link-icon ic-warn"><i class="fas fa-hand-holding-usd"></i></div><div><div style="font-size:13px;font-weight:500">Loan Approvals</div><div style="font-size:11px;color:var(--warn)" th:text="${pendingLoans+' pending'}">Pending</div></div></a>
+          <a href="/admin/support" class="quick-link"><div class="quick-link-icon ic-purple"><i class="fas fa-headset"></i></div><div><div style="font-size:13px;font-weight:500">Support Tickets</div><div style="font-size:11px;color:var(--m)" th:text="${openTickets+' open tickets'}">Open</div></div></a>
+          <a href="/admin/accounts" class="quick-link"><div class="quick-link-icon ic-green"><i class="fas fa-wallet"></i></div><div><div style="font-size:13px;font-weight:500">All Accounts</div><div style="font-size:11px;color:var(--m)" th:text="${totalAccounts+' accounts'}">Accounts</div></div></a>
+          <a href="/admin/transactions" class="quick-link"><div class="quick-link-icon ic-orange"><i class="fas fa-exchange-alt"></i></div><div><div style="font-size:13px;font-weight:500">Transactions</div><div style="font-size:11px;color:var(--m)" th:text="${totalTransactions+' total'}">Total</div></div></a>
+        </div>
+      </div>
+
+      <!-- Pending Loans -->
+      <div class="card" th:if="${!#lists.isEmpty(pendingLoanList)}">
+        <div class="card-header"><div class="card-title"><i class="fas fa-clock" style="color:var(--warn)"></i> Pending Approvals</div></div>
+        <div class="card-body">
+          <div th:each="loan : ${pendingLoanList}" class="pending-row">
+            <div>
+              <div style="font-size:13px;font-weight:600" th:text="${loan.user?.fullName}">Name</div>
+              <div style="font-size:11px;color:var(--m)" th:text="${loan.loanType + ' • ₹' + #numbers.formatDecimal(loan.principalAmount,0,'COMMA',0,'POINT')}">Loan</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <form th:action="@{/admin/loans/{id}/approve(id=${loan.id})}" method="post"><button type="submit" class="btn btn-success btn-sm">✓</button></form>
+              <form th:action="@{/admin/loans/{id}/reject(id=${loan.id})}" method="post"><button type="submit" class="btn btn-danger btn-sm">✗</button></form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

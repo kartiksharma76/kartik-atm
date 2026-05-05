@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM - Support</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+.ticket-card{background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:14px;padding:18px;margin-bottom:12px;transition:all .3s}
+.ticket-card:hover{border-color:rgba(0,212,255,.2)}
+.ticket-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.ticket-num{font-size:11px;color:var(--m);font-family:'JetBrains Mono',monospace;margin-bottom:4px}
+.ticket-subj{font-size:14px;font-weight:600}
+.ticket-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.ticket-desc{font-size:13px;color:var(--m);margin:10px 0;line-height:1.6}
+.ticket-response{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2);border-radius:10px;padding:12px;margin-top:10px}
+.ticket-response-label{font-size:11px;color:var(--g);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.ticket-response-text{font-size:13px;color:var(--t)}
+.ticket-footer{font-size:11px;color:var(--m);margin-top:10px;display:flex;gap:16px}
+.faq-item{background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .3s}
+.faq-item:hover{border-color:rgba(0,212,255,.2)}
+.faq-q{font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.faq-q i{transition:transform .3s;color:var(--m)}
+.faq-a{font-size:13px;color:var(--m);margin-top:10px;line-height:1.6;display:none}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .faq-q i{transform:rotate(180deg);color:var(--p)}
+.contact-card{background:linear-gradient(135deg,rgba(0,212,255,.07),rgba(0,255,136,.04));border:1px solid rgba(0,212,255,.2);border-radius:14px;padding:18px;margin-top:18px}
+.contact-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(26,47,74,.5);font-size:13px}
+.contact-item:last-child{border-bottom:none}
+.contact-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon logo-icon-user"><i class="fas fa-university"></i></div>
+    <div><div class="brand-name">Kartik<span style="color:var(--p)">ATM</span></div></div>
+  </div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Main</div>
+    <a href="/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="/accounts" class="nav-item"><i class="fas fa-wallet"></i> My Accounts</a>
+    <a href="/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans & EMI</a>
+    <div class="nav-section">Banking</div>
+    <a href="/beneficiaries" class="nav-item"><i class="fas fa-users"></i> Beneficiaries</a>
+    <a href="/support" class="nav-item active"><i class="fas fa-headset"></i> Support</a>
+    <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i> Notifications
+      <span th:if="${unreadCount > 0}" class="notif-badge" th:text="${unreadCount}">0</span>
+    </a>
+    <div class="nav-section">Account</div>
+    <a href="/profile" class="nav-item"><i class="fas fa-user-cog"></i> Profile</a>
+    <a th:if="${user.role.name()=='ADMIN'}" href="/admin/dashboard" class="nav-item"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+    <a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-avatar" th:text="${user.fullName.substring(0,1)}">U</div>
+      <div><div style="font-size:13px;font-weight:600" th:text="${user.fullName}">User</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <div class="page-title"><i class="fas fa-headset" style="color:var(--p)"></i> Customer Support</div>
+      <div class="page-subtitle">24/7 support — We're here to help you</div>
+    </div>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+  <div th:if="${error}" class="alert alert-error"><i class="fas fa-times-circle"></i><span th:text="${error}"></span></div>
+
+  <div class="content-grid">
+    <!-- Left: My Tickets -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-ticket-alt"></i> My Support Tickets</div>
+          <span style="font-size:12px;color:var(--m)" th:text="${tickets.size()+' tickets'}">0</span>
+        </div>
+        <div class="card-body">
+          <div th:if="${#lists.isEmpty(tickets)}" class="no-data">
+            <i class="fas fa-ticket-alt"></i>
+            <p>No tickets yet. Use the form to raise a support request.</p>
+          </div>
+          <div th:each="t : ${tickets}" class="ticket-card">
+            <div class="ticket-head">
+              <div>
+                <div class="ticket-num" th:text="${t.ticketNumber}">TKT-</div>
+                <div class="ticket-subj" th:text="${t.subject}">Subject</div>
+                <div class="ticket-badges">
+                  <span class="badge" th:classappend="${t.status.name()=='OPEN'?'badge-blue':t.status.name()=='RESOLVED'?'badge-green':t.status.name()=='IN_PROGRESS'?'badge-warn':'badge-warn'}" th:text="${t.status}">STATUS</span>
+                  <span class="badge" th:classappend="${t.priority.name()=='HIGH'||t.priority.name()=='URGENT'?'badge-red':t.priority.name()=='MEDIUM'?'badge-warn':'badge-blue'}" th:text="${t.priority}">PRIORITY</span>
+                  <span class="badge badge-purple" th:text="${t.category}">CAT</span>
+                </div>
+              </div>
+            </div>
+            <div class="ticket-desc" th:text="${t.description}">Description</div>
+            <div th:if="${t.adminResponse != null and !t.adminResponse.isEmpty()}" class="ticket-response">
+              <div class="ticket-response-label"><i class="fas fa-reply"></i> Admin Response</div>
+              <div class="ticket-response-text" th:text="${t.adminResponse}">Response</div>
+            </div>
+            <div class="ticket-footer">
+              <span><i class="fas fa-calendar"></i> <span th:text="${t.createdAt!=null?#temporals.format(t.createdAt,'dd MMM yyyy, HH:mm'):'N/A'}">Date</span></span>
+              <span th:if="${t.updatedAt != null}"><i class="fas fa-edit"></i> Updated: <span th:text="${#temporals.format(t.updatedAt,'dd MMM, HH:mm')}">Date</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: New Ticket + FAQ + Contact -->
+    <div>
+      <!-- New Ticket Form -->
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-header"><div class="card-title"><i class="fas fa-plus-circle"></i> Raise New Ticket</div></div>
+        <div class="card-body">
+          <form th:action="@{/support/create}" method="post">
+            <div class="form-group">
+              <label class="form-label">Subject *</label>
+              <input type="text" name="subject" class="form-control" placeholder="Brief description of your issue" required/>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Category</label>
+                <select name="category" class="form-control">
+                  <option th:each="c : ${categories}" th:value="${c}" th:text="${c}">CAT</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Priority</label>
+                <select name="priority" class="form-control">
+                  <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}">P</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Description *</label>
+              <textarea name="description" class="form-control" placeholder="Please describe your issue in detail. Include transaction IDs if relevant." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">
+              <i class="fas fa-paper-plane"></i> Submit Ticket
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-header"><div class="card-title"><i class="fas fa-question-circle"></i> Frequently Asked Questions</div></div>
+        <div class="card-body">
+          <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">How do I reset my ATM PIN? <i class="fas fa-chevron-down"></i></div>
+            <div class="faq-a">Go to <strong>My Accounts</strong>, click the <strong>Set PIN</strong> button on your account card, and enter a new 4-digit PIN. Your card will be unblocked automatically.</div>
+          </div>
+          <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">What is the daily withdrawal limit? <i class="fas fa-chevron-down"></i></div>
+            <div class="faq-a">Default daily ATM withdrawal limit is <strong>₹50,000</strong>. Limits reset at midnight automatically. Contact support to request an increase.</div>
+          </div>
+          <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">How long does a fund transfer take? <i class="fas fa-chevron-down"></i></div>
+            <div class="faq-a"><strong>IMPS:</strong> Instant (24×7). <strong>NEFT:</strong> 2 hours on banking days. <strong>RTGS:</strong> Same day for amounts above ₹2 lakh.</div>
+          </div>
+          <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">My transaction failed but amount was deducted <i class="fas fa-chevron-down"></i></div>
+            <div class="faq-a">Failed transactions are automatically reversed within <strong>24-48 hours</strong>. If the amount is not credited back, raise a support ticket with the Transaction ID.</div>
+          </div>
+          <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">How to apply for a loan? <i class="fas fa-chevron-down"></i></div>
+            <div class="faq-a">Go to <strong>Loans & EMI</strong> page, choose your loan type, enter amount and tenure to see live EMI estimate, fill in purpose, and submit. Applications are reviewed within 24 hours.</div>
+          </div>
+          <div class="faq-item" onclick="this.classList.toggle('open')">
+            <div class="faq-q">How do I download my account statement? <i class="fas fa-chevron-down"></i></div>
+            <div class="faq-a">Go to <strong>Transactions</strong> page, select your account, optionally set a date range, and click the <strong>Download CSV</strong> button at the top right.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="contact-card">
+        <div style="font-size:14px;font-weight:600;color:var(--p);margin-bottom:12px"><i class="fas fa-phone-alt"></i> Contact Us</div>
+        <div class="contact-item"><div class="contact-icon ic-blue"><i class="fas fa-phone"></i></div><div><div style="font-size:13px;font-weight:500">Customer Helpline</div><div style="font-size:12px;color:var(--m)">1800-KARTIK-ATM (Toll Free)</div></div></div>
+        <div class="contact-item"><div class="contact-icon ic-green"><i class="fas fa-envelope"></i></div><div><div style="font-size:13px;font-weight:500">Email Support</div><div style="font-size:12px;color:var(--m)">support@kartikatm.com</div></div></div>
+        <div class="contact-item"><div class="contact-icon ic-warn"><i class="fas fa-clock"></i></div><div><div style="font-size:13px;font-weight:500">Support Hours</div><div style="font-size:12px;color:var(--m)">24×7 for urgent issues</div></div></div>
+        <div class="contact-item"><div class="contact-icon ic-purple"><i class="fas fa-map-marker-alt"></i></div><div><div style="font-size:13px;font-weight:500">Head Office</div><div style="font-size:12px;color:var(--m)">1 Admin Plaza, Connaught Place, New Delhi</div></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM - Loans & EMI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+.loan-type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.loan-type-opt{background:rgba(255,255,255,.03);border:1px solid var(--b);border-radius:12px;padding:14px 10px;cursor:pointer;transition:all .3s;text-align:center}
+.loan-type-opt:hover,.loan-type-opt.selected{border-color:var(--p);background:rgba(0,212,255,.07)}
+.loan-type-opt i{font-size:22px;color:var(--p);margin-bottom:8px;display:block}
+.loan-type-opt .lt-name{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.loan-type-opt .lt-rate{font-size:11px;color:var(--g);margin-top:3px}
+.emi-box{background:linear-gradient(135deg,rgba(0,212,255,.07),rgba(0,255,136,.04));border:1px solid rgba(0,212,255,.2);border-radius:14px;padding:18px;margin:16px 0;display:none}
+.emi-box.show{display:block}
+.emi-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;font-size:13px}
+.emi-row:last-child{margin-bottom:0;padding-top:10px;border-top:1px solid rgba(26,47,74,.8);margin-top:2px}
+.emi-lbl{color:var(--m)}
+.emi-val{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--p)}
+.emi-val.big{font-size:20px;color:var(--g)}
+.loan-card{background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:14px;padding:18px;margin-bottom:12px;transition:all .3s}
+.loan-card:hover{border-color:rgba(0,212,255,.2)}
+.loan-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.loan-num{font-size:11px;color:var(--m);font-family:'JetBrains Mono',monospace;margin-bottom:3px}
+.loan-type-name{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--warn)}
+.loan-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.loan-stat .lbl{font-size:10px;color:var(--m);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.loan-stat .val{font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.loan-progress{background:var(--b);border-radius:20px;height:5px;overflow:hidden;margin-top:10px}
+.loan-progress-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--g));border-radius:20px}
+.loan-dates{font-size:11px;color:var(--m);margin-top:8px;display:flex;gap:16px}
+.interest-rates{background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:18px}
+.rate-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(26,47,74,.5);font-size:13px}
+.rate-row:last-child{border-bottom:none}
+.rate-name{display:flex;align-items:center;gap:8px;color:var(--m)}
+.rate-name i{font-size:14px;color:var(--p);width:16px}
+.rate-val{font-weight:700;color:var(--g);font-family:'JetBrains Mono',monospace}
+.view-all{font-size:12px;color:var(--p);text-decoration:none}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon logo-icon-user"><i class="fas fa-university"></i></div>
+    <div><div class="brand-name">Kartik<span style="color:var(--p)">ATM</span></div></div>
+  </div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Main</div>
+    <a href="/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <a href="/accounts" class="nav-item"><i class="fas fa-wallet"></i> My Accounts</a>
+    <a href="/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/loans" class="nav-item active"><i class="fas fa-hand-holding-usd"></i> Loans & EMI</a>
+    <div class="nav-section">Banking</div>
+    <a href="/beneficiaries" class="nav-item"><i class="fas fa-users"></i> Beneficiaries</a>
+    <a href="/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i> Notifications<span th:if="${unreadCount > 0}" class="notif-badge" th:text="${unreadCount}">0</span></a>
+    <div class="nav-section">Account</div>
+    <a href="/profile" class="nav-item"><i class="fas fa-user-cog"></i> Profile</a>
+    <a th:if="${user.role.name()=='ADMIN'}" href="/admin/dashboard" class="nav-item"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+    <a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer"><div class="user-mini"><div class="user-avatar" th:text="${user.fullName.substring(0,1)}">U</div><div><div style="font-size:13px;font-weight:600" th:text="${user.fullName}">User</div></div></div></div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div><div class="page-title"><i class="fas fa-hand-holding-usd" style="color:var(--p)"></i> Loans & EMI</div>
+    <div class="page-subtitle">Apply for loans with live EMI calculator</div></div>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+  <div th:if="${error}" class="alert alert-error"><i class="fas fa-times-circle"></i><span th:text="${error}"></span></div>
+
+  <!-- Stats -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px">
+    <div class="stat-card">
+      <div class="stat-card-icon ic-warn"><i class="fas fa-file-alt"></i></div>
+      <div class="stat-label">Total Applications</div>
+      <div class="stat-value" th:text="${loans.size()}">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon ic-green"><i class="fas fa-check-circle"></i></div>
+      <div class="stat-label">Active Loans</div>
+      <div class="stat-value" style="color:var(--g)" th:text="${activeLoansCount}">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon ic-blue"><i class="fas fa-clock"></i></div>
+      <div class="stat-label">Pending Review</div>
+      <div class="stat-value" style="color:var(--warn)" th:text="${pendingLoansCount}">0</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- Left: My Loans -->
+    <div>
+      <div class="card">
+        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+          <div class="card-title"><i class="fas fa-list"></i> My Loan Applications</div>
+          <span style="font-size:12px;color:var(--m)" th:text="${loans.size()+' applications'}">0</span>
+        </div>
+        <div class="card-body">
+          <div th:if="${#lists.isEmpty(loans)}" class="no-data"><i class="fas fa-hand-holding-usd"></i><p>No applications yet. Apply for your first loan using the form!</p></div>
+          <div th:each="loan : ${loans}" class="loan-card">
+            <div class="loan-card-header">
+              <div>
+                <div class="loan-num" th:text="${loan.loanNumber}">LOAN#</div>
+                <div class="loan-type-name" th:text="${loan.loanType + ' LOAN'}">TYPE</div>
+                <div style="font-size:12px;color:var(--m);margin-top:3px" th:text="${loan.purpose}">Purpose</div>
+              </div>
+              <span class="badge" th:classappend="${loan.status.name()=='ACTIVE'?'badge-green':loan.status.name()=='PENDING'?'badge-warn':loan.status.name()=='APPROVED'?'badge-blue':loan.status.name()=='REJECTED'?'badge-red':'badge-warn'}" th:text="${loan.status}">STATUS</span>
+            </div>
+            <div class="loan-stats">
+              <div class="loan-stat"><div class="lbl">Principal</div><div class="val">₹<span th:text="${#numbers.formatDecimal(loan.principalAmount,0,'COMMA',0,'POINT')}">0</span></div></div>
+              <div class="loan-stat"><div class="lbl">EMI / Month</div><div class="val" style="color:var(--p)">₹<span th:text="${#numbers.formatDecimal(loan.emiAmount,0,'COMMA',2,'POINT')}">0</span></div></div>
+              <div class="loan-stat"><div class="lbl">Interest Rate</div><div class="val" style="color:var(--g)" th:text="${loan.interestRate + '%'}">0%</div></div>
+              <div class="loan-stat"><div class="lbl">Tenure</div><div class="val" th:text="${loan.tenureMonths + ' months'}">0</div></div>
+              <div class="loan-stat"><div class="lbl">Total Paid</div><div class="val" style="color:var(--g)">₹<span th:text="${#numbers.formatDecimal(loan.totalPaid,0,'COMMA',0,'POINT')}">0</span></div></div>
+              <div class="loan-stat"><div class="lbl">Outstanding</div><div class="val" style="color:var(--danger)">₹<span th:text="${loan.outstandingAmount!=null?#numbers.formatDecimal(loan.outstandingAmount,0,'COMMA',0,'POINT'):'—'}">0</span></div></div>
+            </div>
+            <div class="loan-dates" th:if="${loan.status.name()=='ACTIVE'}">
+              <span><i class="fas fa-calendar-check" style="color:var(--g)"></i> Started: <span th:text="${loan.startDate!=null?#temporals.format(loan.startDate,'dd MMM yyyy'):'N/A'}">Date</span></span>
+              <span><i class="fas fa-calendar-times" style="color:var(--danger)"></i> End: <span th:text="${loan.endDate!=null?#temporals.format(loan.endDate,'dd MMM yyyy'):'N/A'}">Date</span></span>
+              <span><i class="fas fa-rupee-sign" style="color:var(--warn)"></i> Next EMI: <span th:text="${loan.nextEmiDate!=null?#temporals.format(loan.nextEmiDate,'dd MMM yyyy'):'N/A'}">Date</span></span>
+            </div>
+            <div class="loan-progress" th:if="${loan.status.name()=='ACTIVE'}">
+              <div class="loan-progress-fill" style="width:30%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Apply Form -->
+    <div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-header"><div class="card-title"><i class="fas fa-plus-circle"></i> Apply for Loan</div></div>
+        <div class="card-body">
+          <!-- Interest Rates Table -->
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--m);margin-bottom:10px">Current Interest Rates</div>
+          <div class="interest-rates">
+            <div class="rate-row"><span class="rate-name"><i class="fas fa-home"></i> Home Loan</span><span class="rate-val">8.5%</span></div>
+            <div class="rate-row"><span class="rate-name"><i class="fas fa-user"></i> Personal Loan</span><span class="rate-val">14.0%</span></div>
+            <div class="rate-row"><span class="rate-name"><i class="fas fa-car"></i> Vehicle Loan</span><span class="rate-val">10.5%</span></div>
+            <div class="rate-row"><span class="rate-name"><i class="fas fa-graduation-cap"></i> Education Loan</span><span class="rate-val">9.0%</span></div>
+            <div class="rate-row"><span class="rate-name"><i class="fas fa-briefcase"></i> Business Loan</span><span class="rate-val">12.0%</span></div>
+            <div class="rate-row"><span class="rate-name"><i class="fas fa-coins"></i> Gold Loan</span><span class="rate-val">7.5%</span></div>
+          </div>
+
+          <form th:action="@{/loans/apply}" method="post" id="loanForm">
+            <div class="form-group">
+              <label class="form-label">Loan Type *</label>
+              <div class="loan-type-grid">
+                <label class="loan-type-opt selected" onclick="selectLoan(this,'HOME',8.5)"><input type="radio" name="loanType" value="HOME" style="display:none" checked/><i class="fas fa-home"></i><div class="lt-name">Home</div><div class="lt-rate">8.5%</div></label>
+                <label class="loan-type-opt" onclick="selectLoan(this,'PERSONAL',14.0)"><input type="radio" name="loanType" value="PERSONAL" style="display:none"/><i class="fas fa-user"></i><div class="lt-name">Personal</div><div class="lt-rate">14%</div></label>
+                <label class="loan-type-opt" onclick="selectLoan(this,'VEHICLE',10.5)"><input type="radio" name="loanType" value="VEHICLE" style="display:none"/><i class="fas fa-car"></i><div class="lt-name">Vehicle</div><div class="lt-rate">10.5%</div></label>
+                <label class="loan-type-opt" onclick="selectLoan(this,'EDUCATION',9.0)"><input type="radio" name="loanType" value="EDUCATION" style="display:none"/><i class="fas fa-graduation-cap"></i><div class="lt-name">Education</div><div class="lt-rate">9%</div></label>
+                <label class="loan-type-opt" onclick="selectLoan(this,'BUSINESS',12.0)"><input type="radio" name="loanType" value="BUSINESS" style="display:none"/><i class="fas fa-briefcase"></i><div class="lt-name">Business</div><div class="lt-rate">12%</div></label>
+                <label class="loan-type-opt" onclick="selectLoan(this,'GOLD',7.5)"><input type="radio" name="loanType" value="GOLD" style="display:none"/><i class="fas fa-coins"></i><div class="lt-name">Gold</div><div class="lt-rate">7.5%</div></label>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Loan Amount (₹) *</label>
+                <div class="input-group"><i class="fas fa-rupee-sign input-icon"></i>
+                  <input type="number" id="lAmt" name="amount" class="form-control form-control-icon" placeholder="e.g. 500000" min="10000" max="10000000" required oninput="updateEmi()"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tenure (Months) *</label>
+                <div class="input-group"><i class="fas fa-calendar input-icon"></i>
+                  <input type="number" id="lTen" name="tenure" class="form-control form-control-icon" placeholder="e.g. 60" min="6" max="360" required oninput="updateEmi()"/>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Purpose *</label>
+              <input type="text" name="purpose" class="form-control" placeholder="Brief purpose of the loan" required/>
+            </div>
+
+            <!-- EMI Preview -->
+            <div class="emi-box" id="emiBox">
+              <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--m);margin-bottom:12px"><i class="fas fa-calculator"></i> EMI Estimate</div>
+              <div class="emi-row"><span class="emi-lbl">Principal Amount</span><span class="emi-val" id="ePrincipal">₹0</span></div>
+              <div class="emi-row"><span class="emi-lbl">Interest Rate</span><span class="emi-val" id="eRate">0%</span></div>
+              <div class="emi-row"><span class="emi-lbl">Tenure</span><span class="emi-val" id="eTenure">0 months</span></div>
+              <div class="emi-row"><span class="emi-lbl">Total Interest</span><span class="emi-val" id="eInterest">₹0</span></div>
+              <div class="emi-row"><span class="emi-lbl">Total Payable</span><span class="emi-val" id="eTotal">₹0</span></div>
+              <div class="emi-row"><span class="emi-lbl" style="font-size:14px;font-weight:600;color:var(--t)">Monthly EMI</span><span class="emi-val big" id="eEmi">₹0</span></div>
+            </div>
+
+            <button type="submit" class="btn btn-warn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px">
+              <i class="fas fa-paper-plane"></i> Submit Application
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div style="background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);border-radius:12px;padding:14px 16px;font-size:12px;color:var(--m)">
+        <div style="font-weight:600;color:var(--p);margin-bottom:6px"><i class="fas fa-info-circle"></i> Loan Processing Info</div>
+        <div>• Applications reviewed within <strong style="color:var(--t)">24 hours</strong></div>
+        <div style="margin-top:4px">• You'll receive notification once approved</div>
+        <div style="margin-top:4px">• EMI auto-deducted monthly from your savings account</div>
+        <div style="margin-top:4px">• Min loan: <strong style="color:var(--t)">₹10,000</strong> | Max: <strong style="color:var(--t)">₹1,00,00,000</strong></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script th:src="@{/js/main.js}"></script>
+<script>
+var currentRate = 8.5;
+function selectLoan(el, type, rate) {
+  document.querySelectorAll('.loan-type-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  currentRate = rate;
+  document.getElementById('eRate').textContent = rate + '% p.a.';
+  updateEmi();
+}
+function updateEmi() {
+  var amt = parseFloat(document.getElementById('lAmt').value) || 0;
+  var months = parseInt(document.getElementById('lTen').value) || 0;
+  if (amt > 0 && months > 0) {
+    var r = currentRate / (12 * 100);
+    var emi = r > 0 ? amt * r * Math.pow(1+r,months) / (Math.pow(1+r,months)-1) : amt/months;
+    var total = emi * months;
+    var interest = total - amt;
+    document.getElementById('ePrincipal').textContent = '₹' + Math.round(amt).toLocaleString('en-IN');
+    document.getElementById('eRate').textContent = currentRate + '% p.a.';
+    document.getElementById('eTenure').textContent = months + ' months';
+    document.getElementById('eInterest').textContent = '₹' + Math.round(interest).toLocaleString('en-IN');
+    document.getElementById('eTotal').textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+    document.getElementById('eEmi').textContent = '₹' + Math.round(emi).toLocaleString('en-IN');
+    document.getElementById('emiBox').classList.add('show');
+  }
+}
+</script>
+</body>
+</html>

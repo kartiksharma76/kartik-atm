@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KartikATM Admin - User Detail</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<style>
+:root{--s:#050D1A;--c:#0A1628;--b:#142233}
+body{background:var(--s)}.sidebar{background:var(--c);border-right-color:var(--b)}
+.nav-item.active{color:#FF6B35;background:rgba(255,107,53,.07);border-left-color:#FF6B35}
+.card{background:var(--c);border-color:var(--b)}
+.data-table td{border-bottom-color:rgba(20,34,51,.8)}
+.p-avatar{width:70px;height:70px;background:linear-gradient(135deg,var(--p),var(--g));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;margin:0 auto 12px;border:3px solid rgba(0,212,255,.3)}
+.info-r{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(20,34,51,.8);font-size:13px}
+.info-r:last-child{border-bottom:none}
+.il{color:var(--m);font-size:12px;display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="logo-icon logo-icon-admin"><i class="fas fa-shield-alt"></i></div><div><div class="brand-name">Kartik<span style="color:#FF6B35">ATM</span></div><div style="font-size:10px;background:rgba(255,107,53,.15);color:#FF6B35;border:1px solid rgba(255,107,53,.3);padding:2px 7px;border-radius:20px;font-weight:700;margin-top:3px;display:inline-block">ADMIN</div></div></div>
+  <nav style="padding:12px 0;flex:1">
+    <div class="nav-section">Overview</div><a href="/admin/dashboard" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+    <div class="nav-section">Management</div>
+    <a href="/admin/users" class="nav-item active"><i class="fas fa-users"></i> Users</a>
+    <a href="/admin/accounts" class="nav-item"><i class="fas fa-wallet"></i> Accounts</a>
+    <a href="/admin/transactions" class="nav-item"><i class="fas fa-exchange-alt"></i> Transactions</a>
+    <a href="/admin/loans" class="nav-item"><i class="fas fa-hand-holding-usd"></i> Loans</a>
+    <a href="/admin/support" class="nav-item"><i class="fas fa-headset"></i> Support</a>
+    <div class="nav-section">System</div><a href="/dashboard" class="nav-item"><i class="fas fa-user"></i> User View</a><a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+  <div class="sidebar-footer"></div>
+</aside>
+<main class="main-content">
+  <div style="margin-bottom:20px">
+    <a href="/admin/users" style="display:inline-flex;align-items:center;gap:7px;color:var(--m);text-decoration:none;font-size:13px;transition:all .3s">
+      <i class="fas fa-arrow-left"></i> Back to Users
+    </a>
+  </div>
+  <div th:if="${success}" class="alert alert-success"><i class="fas fa-check-circle"></i><span th:text="${success}"></span></div>
+
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:22px">
+    <!-- Profile Card -->
+    <div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-body" style="text-align:center">
+          <div class="p-avatar" th:text="${user.fullName.substring(0,1)}">U</div>
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px" th:text="${user.fullName}">Name</div>
+          <div style="font-size:13px;color:var(--m);margin-bottom:10px">@<span th:text="${user.username}">user</span></div>
+          <span class="badge" th:classappend="${user.role.name()=='ADMIN'?'badge-orange':user.role.name()=='MANAGER'?'badge-purple':'badge-blue'}" th:text="${user.role}">ROLE</span>
+          &nbsp;
+          <span class="badge" th:classappend="${user.status.name()=='ACTIVE'?'badge-green':'badge-red'}" th:text="${user.status}">STATUS</span>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-header"><div class="card-title"><i class="fas fa-id-card"></i> KYC Details</div></div>
+        <div class="card-body">
+          <div class="info-r"><span class="il"><i class="fas fa-envelope"></i> Email</span><span style="font-size:12px" th:text="${user.email}">email</span></div>
+          <div class="info-r"><span class="il"><i class="fas fa-phone"></i> Phone</span><span th:text="${user.phone?:'—'}">phone</span></div>
+          <div class="info-r"><span class="il"><i class="fas fa-id-card"></i> PAN</span><span class="mono" style="font-size:12px" th:text="${user.panNumber?:'Not provided'}">PAN</span></div>
+          <div class="info-r"><span class="il"><i class="fas fa-fingerprint"></i> Aadhaar</span><span class="mono" style="font-size:12px" th:text="${user.aadhaarNumber?:'Not provided'}">Aadhaar</span></div>
+          <div class="info-r"><span class="il"><i class="fas fa-calendar"></i> Joined</span><span th:text="${user.createdAt!=null?#temporals.format(user.createdAt,'dd MMM yyyy'):'N/A'}">Date</span></div>
+          <div class="info-r"><span class="il"><i class="fas fa-clock"></i> Last Login</span><span style="font-size:12px" th:text="${user.lastLogin!=null?#temporals.format(user.lastLogin,'dd MMM, HH:mm'):'Never'}">Time</span></div>
+          <div class="info-r"><span class="il"><i class="fas fa-map-marker-alt"></i> Address</span><span style="font-size:12px;text-align:right;max-width:150px" th:text="${user.address?:'Not set'}">Addr</span></div>
+        </div>
+      </div>
+      <!-- Admin Actions -->
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-cog"></i> Admin Actions</div></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+          <form th:if="${user.status.name()=='ACTIVE'}" th:action="@{/admin/users/{id}/block(id=${user.id})}" method="post">
+            <button type="submit" class="btn btn-danger" style="width:100%" data-confirm="Block this user?"><i class="fas fa-ban"></i> Block User</button>
+          </form>
+          <form th:if="${user.status.name()=='BLOCKED'}" th:action="@{/admin/users/{id}/activate(id=${user.id})}" method="post">
+            <button type="submit" class="btn btn-success" style="width:100%"><i class="fas fa-check"></i> Activate User</button>
+          </form>
+          <form th:action="@{/admin/users/{id}/change-role(id=${user.id})}" method="post" style="display:flex;gap:8px">
+            <select name="role" class="form-control" style="flex:1;padding:8px 10px;font-size:13px">
+              <option th:each="r : ${ {'USER','ADMIN','MANAGER'} }" th:value="${r}" th:text="${r}" th:selected="${user.role.name()==r}">ROLE</option>
+            </select>
+            <button type="submit" class="btn btn-ghost btn-sm"><i class="fas fa-save"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Accounts, Loans, Tickets -->
+    <div>
+      <!-- Accounts -->
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-header"><div class="card-title"><i class="fas fa-wallet"></i> Bank Accounts (<span th:text="${accounts.size()}">0</span>)</div></div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Account #</th><th>Type</th><th>Balance</th><th>Daily Limit</th><th>IFSC</th><th>Status</th><th>ATM Card</th><th>Opened</th></tr></thead>
+            <tbody>
+              <tr th:if="${#lists.isEmpty(accounts)}"><td colspan="8" class="no-data"><i class="fas fa-wallet"></i><p>No accounts</p></td></tr>
+              <tr th:each="a : ${accounts}">
+                <td class="mono" style="font-size:11px" th:text="${a.accountNumber}">ACC</td>
+                <td><span class="badge badge-blue" th:text="${a.accountType}">TYPE</span></td>
+                <td class="mono" style="font-weight:700;color:var(--g)">₹<span th:text="${#numbers.formatDecimal(a.balance,0,'COMMA',2,'POINT')}">0</span></td>
+                <td class="mono" style="font-size:11px;color:var(--m)">₹<span th:text="${#numbers.formatDecimal(a.dailyWithdrawLimit,0,'COMMA',0,'POINT')}">50,000</span></td>
+                <td class="mono" style="font-size:11px;color:var(--m)" th:text="${a.ifscCode}">KATM</td>
+                <td><span class="badge" th:classappend="${a.status.name()=='ACTIVE'?'badge-green':a.status.name()=='FROZEN'?'badge-blue':'badge-red'}" th:text="${a.status}">ACTIVE</span></td>
+                <td><span th:if="${a.atmCardIssued}" class="badge badge-green"><i class="fas fa-credit-card"></i> Yes</span><span th:if="${!a.atmCardIssued}" class="badge" style="background:rgba(107,140,174,.1);color:var(--m)">No</span></td>
+                <td style="font-size:11px;color:var(--m)" th:text="${a.openedAt!=null?#temporals.format(a.openedAt,'dd MMM yyyy'):'N/A'}">Date</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Loans -->
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-header"><div class="card-title"><i class="fas fa-hand-holding-usd"></i> Loan Applications (<span th:text="${loans.size()}">0</span>)</div></div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Loan #</th><th>Type</th><th>Amount</th><th>EMI</th><th>Rate</th><th>Tenure</th><th>Status</th><th>Applied</th></tr></thead>
+            <tbody>
+              <tr th:if="${#lists.isEmpty(loans)}"><td colspan="8" class="no-data"><i class="fas fa-hand-holding-usd"></i><p>No loans</p></td></tr>
+              <tr th:each="l : ${loans}">
+                <td class="mono" style="font-size:11px" th:text="${l.loanNumber}">LOAN</td>
+                <td><span class="badge badge-warn" th:text="${l.loanType}">TYPE</span></td>
+                <td class="mono" style="font-weight:700;color:var(--warn)">₹<span th:text="${#numbers.formatDecimal(l.principalAmount,0,'COMMA',0,'POINT')}">0</span></td>
+                <td class="mono" style="font-size:12px">₹<span th:text="${#numbers.formatDecimal(l.emiAmount,0,'COMMA',2,'POINT')}">0</span>/mo</td>
+                <td style="color:var(--g)" th:text="${l.interestRate+'%'}">0%</td>
+                <td style="font-size:12px;color:var(--m)" th:text="${l.tenureMonths+' mo'}">0</td>
+                <td><span class="badge" th:classappend="${l.status.name()=='ACTIVE'?'badge-green':l.status.name()=='PENDING'?'badge-warn':l.status.name()=='APPROVED'?'badge-blue':'badge-red'}" th:text="${l.status}">STATUS</span></td>
+                <td style="font-size:11px;color:var(--m)" th:text="${l.appliedAt!=null?#temporals.format(l.appliedAt,'dd MMM yy'):'N/A'}">Date</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Support Tickets -->
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-headset"></i> Support Tickets (<span th:text="${tickets.size()}">0</span>)</div></div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Ticket #</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              <tr th:if="${#lists.isEmpty(tickets)}"><td colspan="6" class="no-data"><i class="fas fa-headset"></i><p>No tickets</p></td></tr>
+              <tr th:each="t : ${tickets}">
+                <td class="mono" style="font-size:11px" th:text="${t.ticketNumber}">TKT</td>
+                <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px" th:text="${t.subject}">Subject</td>
+                <td><span class="badge badge-blue" style="font-size:10px" th:text="${t.category}">CAT</span></td>
+                <td><span class="badge" th:classappend="${t.priority.name()=='HIGH'||t.priority.name()=='URGENT'?'badge-red':'badge-warn'}" th:text="${t.priority}">P</span></td>
+                <td><span class="badge" th:classappend="${t.status.name()=='OPEN'?'badge-blue':'badge-green'}" th:text="${t.status}">S</span></td>
+                <td style="font-size:11px;color:var(--m)" th:text="${t.createdAt!=null?#temporals.format(t.createdAt,'dd MMM yy'):'N/A'}">Date</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
